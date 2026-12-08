@@ -102,6 +102,20 @@ table.bk tr.leg th small{font-weight:400;color:var(--muted)}
 .wxpoints li.bad .tag{color:#B3261E}
 .more.out{margin-left:14px;color:var(--muted);font-weight:400}
 
+.lpstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,1fr);gap:6px;font-variant-numeric:tabular-nums;padding:11px 0 4px}
+.lpd{position:relative;border:1px solid var(--line);border-radius:10px;padding:8px 4px 10px;text-align:center;background:var(--card)}
+.lpd.run{background:var(--rain-soft);border-color:#C5D7F2}
+.lpd.pick{border:2px solid var(--sell);padding:7px 3px 9px}
+.lpdate{font-size:13px;font-weight:700;white-space:nowrap}
+.lpic{font-size:22px;line-height:1.3}
+.lpr{font-size:22px;font-weight:800;line-height:1.2}
+.lpwhy{font-size:11px;color:var(--muted);min-height:2.6em;line-height:1.3;margin-top:2px}
+.lppop,.lpdry{font-size:12px;margin-top:4px;line-height:1.3}
+.lppop small,.lpdry small{color:var(--muted);font-size:11px}
+.lpdry.dry-g{color:var(--sell);font-weight:700} .lpdry.dry-b{color:#9A6A00;font-weight:700}
+.lprel{font-size:11px;color:var(--muted);margin-top:4px}
+.lpbadge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--sell);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:0 8px;white-space:nowrap}
+
 </style>
 </head>
 <body class="sentaku">
@@ -116,6 +130,8 @@ table.bk tr.leg th small{font-weight:400;color:var(--muted)}
 
   <section class="wx" id="wx" aria-label="一宮の天気（くわしく）">
     <div class="wxtop"><h2>一宮の天気（くわしく）</h2></div>
+
+    <section class="card wxcard" id="lplan" aria-label="この先の洗濯"></section>
 
     <section class="card wxcard" aria-label="1時間ごとの予報">
       <h2>1時間ごと（左右にずらすと48時間先まで）</h2>
@@ -202,10 +218,10 @@ table.bk tr.leg th small{font-weight:400;color:var(--muted)}
   }
 
   async function loadWx() {
-    const base = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FTokyo&forecast_days=4&wind_speed_unit=ms`;
+    const base = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FTokyo&forecast_days=8&wind_speed_unit=ms`;
     const [m, p, jma, cap] = await Promise.all([
       j(base + '&models=jma_seamless&hourly=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,shortwave_radiation,apparent_temperature,pressure_msl'),
-      j(base + '&hourly=precipitation_probability,precipitation,wind_gusts_10m').catch(() => null),
+      j(base + '&hourly=precipitation_probability,precipitation,wind_gusts_10m,shortwave_radiation').catch(() => null),
       j('https://www.jma.go.jp/bosai/forecast/data/forecast/230000.json').catch(() => null),
       getCapacity(),
     ]);
@@ -226,6 +242,7 @@ table.bk tr.leg th small{font-weight:400;color:var(--muted)}
       h.pop = pi >= 0 ? p.hourly.precipitation_probability[pi] : null;
       h.mm2 = pi >= 0 ? p.hourly.precipitation[pi] : null;
       h.gust = pi >= 0 ? p.hourly.wind_gusts_10m[pi] : null;
+      if (h.sw == null && pi >= 0) h.sw = p.hourly.shortwave_radiation[pi];
       h.night = (h.sw ?? 0) < 1 && (h.hour < 7 || h.hour > 16);
       h.lau = laundry(h);
       all.push(h);
@@ -294,6 +311,8 @@ table.bk tr.leg th small{font-weight:400;color:var(--muted)}
         pts.push(['ok', '洗濯', `${which}は外干しOK（${day[0].hour}〜15時）`, `湿度${Math.min(...rh)}〜${Math.max(...rh)}%（乾きやすさの目安）`]);
       }
     }
+    const lp = laundryPlan(all, jma, now);
+    if (lp) pts.push(lp);
     const bike = commute(all, now);
     if (bike) pts.push(bike);
     const n12 = hrs.slice(0, 12), wmax = n12.reduce((a, h) => h.ws > a.ws ? h : a, n12[0]);
@@ -315,6 +334,107 @@ table.bk tr.leg th small{font-weight:400;color:var(--muted)}
     }
     $('wxPoints').innerHTML = pts.map(([c, t, s, sub]) => `<li class="${c}"><span class="tag">${t}</span>${s}${sub ? `<span class="sub">${sub}</span>` : ''}</li>`).join('');
   }
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  function jmaWeek(jma) {
+    const m = {};
+    try {
+      const ts = jma[1].timeSeries[0], a = ts.areas[0];
+      ts.timeDefines.forEach((t, i) => { m[t.slice(0, 10)] = { pop: a.pops[i] === '' || a.pops[i] == null ? null : Number(a.pops[i]), rel: a.reliabilities[i] || '' }; });
+    } catch {}
+    return m;
+  }
+  function dayRating(all, ds, wk) {
+    const hs = all.filter(h => h.date === ds && h.hour >= 9 && h.hour <= 15);
+    if (hs.length < 5) return null;
+    const xs = hs.filter(h => h.lau === 'x'), ss = hs.filter(h => h.lau === 's');
+    let r = xs.length >= 3 ? 'x' : xs.length || ss.length ? 's' : 'o';
+    const pop = Math.max(...hs.map(h => h.pop ?? 0)), wsMax = Math.max(...hs.map(h => h.ws));
+    const why = [];
+    if (r === 'x') why.push('雨');
+    else if (xs.length) why.push(xs[0] === hs[0] ? `${xs[xs.length - 1].hour + 1}時ごろまで雨` : `${xs[0].hour}時ごろから雨`);
+    else {
+      if (pop >= 30) why.push(`降水${pop}%`);
+      if (wsMax >= 7) why.push(`風${wsMax.toFixed(0)}m/s`);
+    }
+    const w = wk[ds] || {};
+    if (w.pop != null && w.pop >= 50 && r === 'o') { r = 's'; why.push(`気象庁${w.pop}%`); }
+    if (w.pop != null && w.pop <= 20 && r === 'x') why.push('予報が割れる');
+    const rh = avg(hs.map(h => h.rh)), sws = hs.map(h => h.sw).filter(v => v != null), sw = sws.length ? avg(sws) : null;
+    let d = 0;
+    if (rh <= 60) d++; else if (rh >= 75) d--;
+    if (sw != null) { if (sw >= 300) d++; else if (sw < 120) d--; }
+    const dry = r === 'x' ? '' : d >= 2 ? 'よく乾く' : d <= -1 ? '乾きにくい' : 'ふつう';
+    const mid = hs.find(h => h.hour === 12) || hs[0];
+    return { ds, r, why, pop, jpop: w.pop ?? null, rel: w.rel || '', dry, rh: Math.round(rh), wc: mid.wc };
+  }
+  function dayName(ds, todayStr, long) {
+    const d = new Date(ds + 'T12:00'), t = new Date(todayStr + 'T12:00');
+    const diff = Math.round((d - t) / 864e5), s = `${d.getDate()}日（${WD[d.getDay()]}）`;
+    if (diff === 0) return '今日';
+    if (diff === 1) return long ? `明日${s}` : '明日';
+    return s;
+  }
+  function laundryPlan(all, jma, now) {
+    const wk = jmaWeek(jma), todayStr = ymd(now);
+    const dates = [...new Set(all.map(h => h.date))].filter(d => d > todayStr || (d === todayStr && now.getHours() < 12)).slice(0, 7);
+    const days = dates.map(d => dayRating(all, d, wk)).filter(Boolean);
+    if (days.length < 3) { $('lplan').innerHTML = ''; return null; }
+    const nm = (d, long) => dayName(d.ds, todayStr, long);
+    let s = -1, e = -1;
+    for (let i = 0; i < days.length; i++) {
+      if (days[i].r === 'o') continue;
+      let k = i;
+      while (k + 1 < days.length && days[k + 1].r !== 'o') k++;
+      if (k > i) { s = i; e = k; break; }
+      i = k;
+    }
+    let pick = null, msg, cls = 'ok';
+    const range = () => `${nm(days[s])}〜${e === days.length - 1 ? `${nm(days[e])}（その先も未定）` : nm(days[e])}`;
+    const wet = () => days.slice(s, e + 1).some(d => d.r === 'x') ? '雨が続きそう' : 'すっきりしない日（雨の心配あり）が続きそう';
+    if (s > 0) {
+      const before = days.slice(0, s).reverse();
+      pick = before.find(d => d.r === 'o') || before.find(d => d.r === 's');
+      cls = 'warn';
+      msg = `<b>${range()}は${wet()}</b>。その前の<b>${nm(pick, true)}に多めに洗う</b>のがおすすめ`;
+      if (pick.r === 's') msg += `（その日も${pick.why.join('・')}なので様子を見て）`;
+      else if (pick.dry === 'よく乾く') msg += '（よく乾く日）';
+      else if (pick.dry === '乾きにくい') msg += '（乾きにくいので早めに干す・厚物は控えめに）';
+    } else if (s === 0) {
+      const next = days.slice(e + 1).find(d => d.r === 'o');
+      cls = 'warn';
+      msg = `<b>${range()}は${wet()}</b>`;
+      msg += next ? `。次の外干し日は<b>${nm(next, true)}</b>（たまった分をまとめて）` : '。この先1週間は外干しできる日が見えない（部屋干し・コインランドリーも）';
+    } else {
+      const os = days.filter(d => d.r === 'o');
+      if (os.length <= 2) { cls = 'warn'; msg = os.length ? `この先1週間は外干しできる日が少ない。<b>${os.map(d => nm(d)).join('・')}</b>が狙い目` : 'この先1週間は外干しできる日が見えない（部屋干し・コインランドリーも）'; }
+      else msg = days.some(d => d.r !== 'o') ? `外干しに向かない日が続くことはなさそう。外干しOKは<b>${os.map(d => nm(d)).join('・')}</b>` : 'この先1週間は外干しできる日が多い';
+    }
+    const key = [s >= 0 ? days[s] : null, pick].filter(Boolean);
+    const far = key.some(d => d.rel === 'C') ? '信頼度Cの日を含むので毎日見直す' : key.some(d => (new Date(d.ds + 'T12:00') - new Date(todayStr + 'T12:00')) / 864e5 >= 4) ? '4日以上先なので毎日見直す' : '';
+    const run = new Set(s >= 0 ? days.slice(s, e + 1).map(d => d.ds) : []);
+    renderPlan(days, pick, run, msg, far, nm);
+    return [cls, '洗濯の計画', msg, far];
+  }
+  function renderPlan(days, pick, run, msg, far, nm) {
+    const DRYC = { 'よく乾く': 'dry-g', 'ふつう': 'dry-n', '乾きにくい': 'dry-b', '': '' };
+    const cells = days.map(d => {
+      const [em, wn] = icon(d.wc, false);
+      return `<div class="lpd${run.has(d.ds) ? ' run' : ''}${d === pick ? ' pick' : ''}">`
+        + `<div class="lpdate">${nm(d)}</div><div class="lpic" title="${wn}">${em}</div><div class="lpr">${LAU[d.r]}</div>`
+        + `<div class="lpwhy">${d.why.join('・') || '&nbsp;'}</div>`
+        + `<div class="lppop">降水${d.pop}%${d.jpop != null ? `<br><small>気象庁${d.jpop}%</small>` : ''}</div>`
+        + `<div class="lpdry ${DRYC[d.dry]}">${d.dry || '—'}${d.dry ? `<br><small>湿度${d.rh}%</small>` : ''}</div>`
+        + (d.rel ? `<div class="lprel">信頼度${d.rel}</div>` : '')
+        + (d === pick ? '<div class="lpbadge">多めに</div>' : '')
+        + '</div>';
+    }).join('');
+    $('lplan').innerHTML = `<h2>この先の洗濯（日中9〜15時・7日分）</h2>
+      <p class="bplan">${msg}</p>${far ? `<p class="small" style="margin:-4px 0 8px">${far}</p>` : ''}
+      <div class="hscroll"><div class="lpstrip">${cells}</div></div>
+      <p class="small">○△×は日中9〜15時。×＝雨が3時間以上、△＝雨が少し・降水確率30%以上・風7m/s以上・気象庁の週間予報で50%以上、○＝それ以外。×か△が2日以上続く時（青い地）は、その前の○の日を「多めに」にしています。乾きやすさは湿度と日差しの目安で、○△×には使っていません。信頼度は気象庁の週間予報（A＝当たりやすい〜C＝変わりやすい）。</p>`;
+  }
+
   const WD = ['日', '月', '火', '水', '木', '金', '土'];
   const HEAD = { go: 145, back: 325 };
   const RANK = ['A', 'B△', 'B', 'C'];
