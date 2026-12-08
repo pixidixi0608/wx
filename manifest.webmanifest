@@ -1,0 +1,15 @@
+{
+  "name": "一宮の天気",
+  "short_name": "天気",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F6F7F9",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>一宮の天気（洗濯）</title>
+<link rel="manifest" href="sentaku.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{color-scheme:light;--bg:#F6F7F9;--card:#fff;--ink:#1B2230;--muted:#5E6878;--line:#E2E6EC;
+  --sun:#E3A21A;--sun-soft:#FBEFD2;--sell:#1E8A4F;--sell-soft:#E1F3E8;--buy:#E0661B;--buy-soft:#FCE9DC;--use:#2E3B55;--idle:#B9C1CD}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:14px max(4vw,14px) 32px}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.live{background:var(--sell-soft);color:var(--sell)} .pill.bad{background:var(--buy-soft);color:var(--buy)}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.btitle{font-size:17px;color:var(--ink);font-weight:800}
+.foot{font-size:12px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+.foot a{color:inherit}
+body.sentaku #bike{display:none}
+
+:root{--rain:#2F6FD6;--rain-soft:#E3EDFB;--rain-strong:#1747A6}
+.wx{margin-top:26px}
+.wxtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:14px}
+.wxtop h2{font-size:17px;margin:0;font-weight:800}
+.hero2{margin:10px 0 6px;font-size:clamp(20px,5vw,26px);line-height:1.3;font-weight:800;text-wrap:balance}
+.hero2 b{color:var(--rain)}
+.wxpoints{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.wxpoints li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.wxpoints li .tag{display:inline-block;min-width:3.6em;font-weight:800;margin-right:6px}
+.wxpoints li.ok .tag{color:var(--sell)} .wxpoints li.warn .tag{color:var(--buy)} .wxpoints li.rain .tag{color:var(--rain)}
+.wxcard{margin-bottom:14px}
+.hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+table.hr{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:14px}
+table.hr th{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:4px 8px 4px 0;white-space:nowrap;border-right:1px solid var(--line)}
+table.hr td{text-align:center;min-width:46px;padding:4px 2px;white-space:nowrap}
+table.hr tr.t td{font-weight:700;font-size:13px}
+table.hr td.day{border-left:2px solid var(--ink)}
+table.hr td.now{background:var(--sun-soft)}
+table.hr tr.ic td{font-size:20px;line-height:1.1}
+table.hr tr.pop td{vertical-align:bottom;height:54px}
+.pbar{width:20px;margin:0 auto;border-radius:4px 4px 0 0;background:var(--rain)}
+.pnum{font-size:12px;color:var(--muted)}
+.pnum.hi{color:var(--rain-strong);font-weight:800}
+table.hr tr.mm td.wet{background:var(--rain-soft);color:var(--rain-strong);font-weight:700}
+.arw{display:inline-block;font-size:15px;line-height:1}
+table.hr tr.wind td.strong{color:var(--buy);font-weight:800}
+table.hr tr.lau td{font-size:17px;font-weight:800}
+.lau-o{color:var(--sell)} .lau-s{color:#9A6A00} .lau-x{color:var(--buy)}
+table.hr tr.gen td{color:#9A6A00;font-size:13px}
+.jma{margin-top:10px;font-size:13px;color:var(--muted)}
+.jma b{color:var(--ink)}
+.jmarow{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.jmarow span{border-radius:6px;padding:2px 8px;background:var(--bg);font-variant-numeric:tabular-nums}
+.jmarow span.hi{background:var(--rain-soft);color:var(--rain-strong);font-weight:800}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.seg button{border:0;background:var(--card);font:inherit;font-size:14px;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--use);color:#fff}
+.map{height:min(70vw,380px);border-radius:10px;overflow:hidden;background:#EEF1F4}
+.map iframe{width:100%;height:100%;border:0;display:block}
+.rctl{display:flex;align-items:center;gap:10px;margin-top:8px}
+.rctl button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;font-size:16px;cursor:pointer}
+.rctl input{flex:1}
+.rctl output{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9.5em;text-align:right}
+.rctl output.fc{color:var(--rain)}
+.rleg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--muted);margin-top:6px}
+.rleg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.cam{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1B2230;display:flex;align-items:center;justify-content:center}
+.cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cam button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.small{font-size:13px;color:var(--muted);margin:6px 0 0}
+.wxlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wxlinks a{font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none}
+.brief{margin:12px 0 4px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.brieftop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.btitle{font-size:14px;font-weight:700;color:var(--muted)}
+.brief .hero2{margin:6px 0 8px}
+.brief .wxpoints{margin-bottom:6px}
+.more{font-size:14px;color:var(--rain);text-decoration:none;font-weight:600}
+.wxpoints li .sub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+#bike h2 .stage{font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:1px 8px;margin-left:4px}
+.bplan{font-size:17px;font-weight:800;margin:0 0 8px}
+table.bk{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+table.bk thead th{font-size:12px;color:var(--muted);font-weight:600;text-align:center;padding:2px 4px;border-bottom:1px solid var(--line)}
+table.bk td{text-align:center;padding:4px;border-bottom:1px solid var(--line)}
+table.bk td small{color:var(--muted);font-size:11px}
+table.bk td.wet{background:var(--rain-soft);color:var(--rain-strong);font-weight:700}
+table.bk td.strong{color:var(--buy);font-weight:800}
+table.bk tr.leg th{text-align:left;font-size:14px;padding:10px 0 4px;font-weight:700}
+table.bk tr.leg th small{font-weight:400;color:var(--muted)}
+.rk{display:inline-block;min-width:2.4em;text-align:center;border-radius:6px;padding:0 6px;color:#fff;font-weight:800}
+.rk.r0{background:var(--sell)} .rk.r1{background:#C08A00} .rk.r2{background:var(--buy)} .rk.r3{background:#B3261E}
+.wxpoints li.bad .tag{color:#B3261E}
+
+</style>
+</head>
+<body class="sentaku">
+<div class="wrap">
+  <section class="brief" aria-label="一宮の天気（雨・洗濯）">
+    <div class="brieftop"><h1 class="btitle" style="margin:0">一宮の天気（洗濯）</h1><span class="pill" id="wxStat">読み込み中…</span></div>
+    <p class="hero2" id="wxHero">読み込み中…</p>
+    <ul class="wxpoints" id="wxPoints"></ul>
+    <a class="more" href="#wx">1時間ごと・雨雲・駅前カメラ ↓</a>
+  </section>
+
+
+  <section class="wx" id="wx" aria-label="一宮の天気（くわしく）">
+    <div class="wxtop"><h2>一宮の天気（くわしく）</h2></div>
+
+    <section class="card wxcard" aria-label="1時間ごとの予報">
+      <h2>1時間ごと（左右にずらすと48時間先まで）</h2>
+      <div class="hscroll"><table class="hr" id="hr"></table></div>
+      <div class="jma" id="jma"></div>
+    </section>
+
+    <section class="card wxcard" id="bike" aria-label="自転車通勤"></section>
+
+    <div class="grid">
+      <section class="card" aria-label="雨雲レーダー">
+        <div class="seg" role="tablist">
+          <button type="button" class="on" id="segJma">雨雲（気象庁）</button><button type="button" id="segWindy">Windy</button>
+        </div>
+        <div class="map" id="map"></div>
+        <div class="rctl" id="rctl">
+          <button type="button" id="play" aria-label="再生">▶</button>
+          <input type="range" id="rng" min="0" max="0" value="0" aria-label="時刻">
+          <output id="rtime">–</output>
+        </div>
+        <div class="rleg" id="rleg">
+          <span style="--c:#A0D2FF">1〜</span><span style="--c:#218CFF">5〜</span><span style="--c:#0041FF">10〜</span><span style="--c:#FAF500">20〜</span><span style="--c:#FF9900">30〜</span><span style="--c:#FF2800">50〜</span><span style="--c:#B40068">80〜 mm/時</span>
+        </div>
+        <p class="small" id="rnote">5分ごとの実況（1時間前から）と、1時間先までの予測。● が一宮駅のあたり。</p>
+      </section>
+
+      <section class="card" aria-label="ライブカメラ">
+        <h2>一宮駅東口 銀座通り（ライブカメラ）</h2>
+        <div class="cam" id="cam"><button type="button" id="camBtn">映す</button></div>
+        <p class="small">映像：ICC（livecam.icc-media.co.jp）のライブカメラ。動画なので外ではモバイルの通信量を使います（1分で約4MB、画面を離れると止まります）。路面の濡れ・傘をさしている人・空の暗さで、いま降っているかを確かめる用。</p>
+      </section>
+    </div>
+
+    <div class="wxlinks">
+      <a href="https://weathernews.jp/onebox/tenki/aichi/23203/" target="_blank" rel="noopener">ウェザーニュース（一宮・1時間）↗</a>
+      <a href="https://www.windy.com/35.303/136.799?radar,35.303,136.799,10" target="_blank" rel="noopener">Windy ↗</a>
+      <a href="https://www.jma.go.jp/bosai/nowc/#zoom:10/lat:35.303/lon:136.799/colordepth:normal/elements:hrpns" target="_blank" rel="noopener">気象庁ナウキャスト ↗</a>
+    </div>
+    <p class="small">天気：気象庁の予報（Open-Meteo経由）と気象庁の降水確率・雨雲。洗濯の ○△× は日中7〜16時、×＝雨か降水確率50%以上、△＝降水確率30%以上か風7m/s以上（湿度は乾きやすさの目安として数字だけ）。</p>
+  </section>
+
+
+  <p class="foot">一宮駅のあたりの予報です。データ：気象庁（Open-Meteo経由を含む）・Windy・ICCライブカメラ・国土地理院の地図。判定はめやすです。／<a href="./">自転車の判定も見る</a></p>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+{
+  const LAT = 35.303, LON = 136.799;
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const DIRS = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
+  const dirName = d => DIRS[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
+  const DIR8 = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
+  const dir8 = d => DIR8[Math.round(((d % 360) + 360) % 360 / 45) % 8];
+
+  function icon(c, night) {
+    if (c === 0) return night ? ['🌙', '晴れ'] : ['☀️', '晴れ'];
+    if (c <= 2) return night ? ['🌙', '晴れ時々くもり'] : ['🌤️', '晴れ時々くもり'];
+    if (c === 3) return ['☁️', 'くもり'];
+    if (c === 45 || c === 48) return ['🌫️', '霧'];
+    if (c >= 51 && c <= 57) return ['🌦️', '霧雨'];
+    if (c >= 61 && c <= 67) return ['🌧️', '雨'];
+    if (c >= 71 && c <= 77) return ['🌨️', '雪'];
+    if (c >= 80 && c <= 82) return ['🌦️', 'にわか雨'];
+    if (c >= 85 && c <= 86) return ['🌨️', 'にわか雪'];
+    if (c >= 95) return ['⛈️', '雷雨'];
+    return ['・', ''];
+  }
+  function laundry(h) {
+    if (h.hour < 7 || h.hour > 16) return '';
+    if ((h.mm ?? 0) >= 0.3 || (h.pop ?? 0) >= 50) return 'x';
+    if ((h.pop ?? 0) >= 30 || (h.ws ?? 0) >= 7) return 's';
+    return 'o';
+  }
+  const LAU = { o: '<span class="lau-o">○</span>', s: '<span class="lau-s">△</span>', x: '<span class="lau-x">×</span>', '': '' };
+
+  async function j(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+
+  let capacity = null;
+  async function getCapacity() {
+    if (capacity) return capacity;
+    try { const n = {}; if (n.capacity > 0) capacity = n.capacity; } catch {}
+    return capacity;
+  }
+
+  async function loadWx() {
+    const base = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FTokyo&forecast_days=4&wind_speed_unit=ms`;
+    const [m, p, jma, cap] = await Promise.all([
+      j(base + '&models=jma_seamless&hourly=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,shortwave_radiation,apparent_temperature,pressure_msl'),
+      j(base + '&hourly=precipitation_probability,precipitation,wind_gusts_10m').catch(() => null),
+      j('https://www.jma.go.jp/bosai/forecast/data/forecast/230000.json').catch(() => null),
+      getCapacity(),
+    ]);
+    const qn = new URLSearchParams(location.search).get('now');
+    const now = qn ? new Date(qn) : new Date();
+    const key = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
+    const H = m.hourly; let i0 = H.time.indexOf(key); if (i0 < 0) i0 = 0;
+    const all = [];
+    for (let i = 0; i < H.time.length; i++) {
+      const t = H.time[i];
+      const h = {
+        t, date: t.slice(0, 10), day: Number(t.slice(8, 10)), hour: Number(t.slice(11, 13)),
+        temp: H.temperature_2m[i], rh: H.relative_humidity_2m[i], mm: H.precipitation[i], wc: H.weather_code[i],
+        ws: H.wind_speed_10m[i], wd: H.wind_direction_10m[i], sw: H.shortwave_radiation[i],
+        at: H.apparent_temperature[i], pres: H.pressure_msl[i],
+      };
+      const pi = p ? p.hourly.time.indexOf(t) : -1;
+      h.pop = pi >= 0 ? p.hourly.precipitation_probability[pi] : null;
+      h.mm2 = pi >= 0 ? p.hourly.precipitation[pi] : null;
+      h.gust = pi >= 0 ? p.hourly.wind_gusts_10m[pi] : null;
+      h.night = (h.sw ?? 0) < 1 && (h.hour < 7 || h.hour > 16);
+      h.lau = laundry(h);
+      all.push(h);
+    }
+    const hrs = all.slice(i0, i0 + 48);
+    renderTable(hrs, cap);
+    renderSummary(hrs, jma, now, all);
+    $('wxStat').className = 'pill live';
+    $('wxStat').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())} 取得・5分ごと`;
+  }
+
+  function renderTable(hrs, cap) {
+    let r = { t: '<th>時刻</th>', ic: '<th>天気</th>', tp: '<th>気温</th>', pop: '<th>降水確率</th>', mm: '<th>雨量mm</th>', wind: '<th>風 m/s</th>', rh: '<th>湿度%</th>', lau: '<th>洗濯</th>', gen: `<th>発電めやす</th>` };
+    hrs.forEach((h, k) => {
+      const cls = [k === 0 ? 'now' : '', h.hour === 0 && k > 0 ? 'day' : ''].join(' ').trim();
+      const c = cls ? ` class="${cls}"` : '';
+      const [em, nm] = icon(h.wc, h.night);
+      r.t += `<td${c}>${k === 0 ? 'いま' : h.hour === 0 ? `${h.day}日` : h.hour + '時'}</td>`;
+      r.ic += `<td${c} title="${nm}">${em}</td>`;
+      r.tp += `<td${c}>${Math.round(h.temp)}°</td>`;
+      const pp = h.pop ?? 0;
+      r.pop += `<td${c}><div class="pbar" style="height:${Math.max(2, pp * 0.36)}px;opacity:${0.25 + pp / 133}"></div><div class="pnum${pp >= 50 ? ' hi' : ''}">${h.pop == null ? '–' : pp}</div></td>`;
+      const wet = (h.mm ?? 0) >= 0.1;
+      r.mm += `<td class="${[cls, wet ? 'wet' : ''].join(' ').trim()}">${wet ? h.mm.toFixed(1) : '–'}</td>`;
+      r.wind += `<td class="${[cls, h.ws >= 5 ? 'strong' : ''].join(' ').trim()}" title="${dirName(h.wd)}の風"><span class="arw" style="transform:rotate(${h.wd + 180}deg)">↑</span><br>${h.ws.toFixed(0)}</td>`;
+      r.rh += `<td${c}>${h.rh}</td>`;
+      r.lau += `<td${c}>${LAU[h.lau]}</td>`;
+      const g = cap ? cap * (h.sw || 0) / 1000 * 0.75 : null;
+      r.gen += `<td${c}>${g == null ? '' : g < 0.05 ? '' : g.toFixed(1)}</td>`;
+    });
+    const rows = [['t', r.t], ['ic', r.ic], ['', r.tp], ['pop', r.pop], ['mm', r.mm], ['wind', r.wind], ['', r.rh], ['lau', r.lau]];
+    if (capacity) rows.push(['gen', r.gen]);
+    $('hr').innerHTML = rows.map(([cl, h]) => `<tr class="${cl}">${h}</tr>`).join('');
+  }
+
+  function renderSummary(hrs, jma, now, all) {
+    const pts = [];
+    const next24 = hrs.slice(0, 24);
+    const ri = next24.findIndex(h => (h.mm ?? 0) >= 0.3 || (h.pop ?? 0) >= 50);
+    let hero;
+    if (ri === 0) {
+      const stop = next24.findIndex(h => (h.mm ?? 0) < 0.1 && (h.pop ?? 0) < 40);
+      hero = stop > 0 ? `いま雨の時間帯。<b>${label(next24[stop])}</b>ごろ止む見込み` : 'いま雨の時間帯。<b>しばらく続きそう</b>';
+    } else if (ri > 0) {
+      const h = next24[ri];
+      hero = `雨は<b>${label(h)}ごろ</b>から（降水確率${h.pop ?? '–'}%）`;
+    } else {
+      const mx = Math.max(...next24.map(h => h.pop ?? 0));
+      hero = `24時間は<b>雨の心配は少なめ</b>（降水確率は最大${mx}%）`;
+    }
+    $('wxHero').innerHTML = hero;
+    const todayStr = hrs[0].date;
+    let day = hrs.filter(h => h.date === todayStr && h.hour >= 9 && h.hour <= 15);
+    let which = '今日';
+    if (!day.length) { const d2 = hrs.find(h => h.date !== todayStr)?.date; day = hrs.filter(h => h.date === d2 && h.hour >= 9 && h.hour <= 15); which = '明日'; }
+    if (day.length) {
+      const x = day.find(h => h.lau === 'x'), s = day.filter(h => h.lau === 's');
+      const rh = day.map(h => h.rh);
+      if (x) {
+        const firstOk = day[0].lau !== 'x';
+        pts.push(['warn', '洗濯', firstOk ? `${which}は${x.hour}時ごろから雨の見込み。外に干すなら、それまでに取り込み` : `${which}の日中は雨の見込み。部屋干しがおすすめ`]);
+      } else if (s.length) {
+        const why = [s.some(h => (h.pop ?? 0) >= 30) ? `降水確率${Math.max(...day.map(h => h.pop ?? 0))}%` : '', s.some(h => h.ws >= 7) ? `風${Math.max(...day.map(h => h.ws)).toFixed(0)}m/s` : ''].filter(Boolean).join('・');
+        pts.push(['warn', '洗濯', `${which}の外干しは様子見（${why}）`, `湿度${Math.min(...rh)}〜${Math.max(...rh)}%`]);
+      } else {
+        pts.push(['ok', '洗濯', `${which}は外干しOK（${day[0].hour}〜15時）`, `湿度${Math.min(...rh)}〜${Math.max(...rh)}%（乾きやすさの目安）`]);
+      }
+    }
+    const bike = commute(all, now);
+    if (bike) pts.push(bike);
+    const n12 = hrs.slice(0, 12), wmax = n12.reduce((a, h) => h.ws > a.ws ? h : a, n12[0]);
+    if (wmax.ws >= 5) pts.push(['warn', '風', `${label(wmax)}ごろ${dir8(wmax.wd)}の風 ${wmax.ws.toFixed(0)} m/s。洗濯物・自転車は注意`]);
+    else pts.push(['ok', '風', `12時間は弱め（最大 ${wmax.ws.toFixed(0)} m/s）`]);
+    if (jma) {
+      try {
+        const ts = jma[0].timeSeries[1], a = ts.areas.find(x => x.area.name.includes('西部')) || ts.areas[0];
+        const cells = ts.timeDefines.map((t, i) => {
+          const d = new Date(t), e = new Date(d.getTime() + 6 * 3600e3);
+          if (e <= now) return null;
+          const lab = `${d.getDate() !== now.getDate() ? d.getDate() + '日' : ''}${d.getHours()}〜${e.getHours() || 24}時`;
+          return { lab, v: Number(a.pops[i]) };
+        }).filter(Boolean);
+        $('jma').innerHTML = `<b>気象庁の降水確率</b>（愛知県西部・6時間ごと）<div class="jmarow">${cells.map(c => `<span class="${c.v >= 50 ? 'hi' : ''}">${c.lab} ${c.v}%</span>`).join('')}</div>`;
+        const wx0 = jma[0].timeSeries[0].areas.find(x => x.area.name.includes('西部'));
+        if (wx0) pts.push(['rain', '気象庁', `${wx0.weathers[0].replace(/　/g, ' ')}`]);
+      } catch {}
+    }
+    $('wxPoints').innerHTML = pts.map(([c, t, s, sub]) => `<li class="${c}"><span class="tag">${t}</span>${s}${sub ? `<span class="sub">${sub}</span>` : ''}</li>`).join('');
+  }
+  const WD = ['日', '月', '火', '水', '木', '金', '土'];
+  const HEAD = { go: 145, back: 325 };
+  const RANK = ['A', 'B△', 'B', 'C'];
+  const RANK_TXT = ['完全自転車OK', '条件付き（風・体調しだい）', '駅まで自転車＋電車', '自転車は避ける'];
+  const RANK_CLS = ['ok', 'warn', 'warn', 'bad'];
+  const isRain = h => (h.mm ?? 0) >= 0.3;
+  const headwind = (h, dir) => h.ws * Math.cos((h.wd - dir) * Math.PI / 180);
+  function windRel(h, dir) {
+    const c = Math.cos((h.wd - dir) * Math.PI / 180);
+    return c > 0.5 ? '向かい' : c < -0.5 ? '追い' : '横';
+  }
+  function judgeLeg(all, hs, dir, name) {
+    let r = 0; const why = [];
+    const up = (lv, msg) => { if (lv > r) r = lv; if (lv > 0 && !why.includes(msg)) why.push(msg); };
+    for (const h of hs) {
+      const hw = headwind(h, dir), at = h.at ?? h.temp, pop = h.pop ?? 0, g = h.gust ?? 0;
+      if ((h.mm ?? 0) >= 1) up(3, `${h.hour}時 雨${h.mm.toFixed(1)}mm`);
+      else if (isRain(h) || pop >= 50) up(2, `${h.hour}時 雨（${pop}%）`);
+      else if (pop >= 30) up(1, `${h.hour}時 降水確率${pop}%`);
+      if (h.ws >= 10 || g >= 18) up(3, `${h.hour}時 強風${h.ws.toFixed(0)}m/s`);
+      else if (h.ws >= 7 || hw >= 5 || g >= 15) up(2, `${h.hour}時 ${hw >= 3 ? '向かい風' : '風'}${h.ws.toFixed(0)}m/s${g >= 12 ? `（突風${g.toFixed(0)}）` : ''}`);
+      else if (h.ws >= 4 || hw >= 3 || g >= 12) up(1, `${h.hour}時 ${hw >= 3 ? '向かい風' : '風'}${h.ws.toFixed(0)}m/s${g >= 12 ? `（突風${g.toFixed(0)}）` : ''}`);
+      if (at <= 0) up(2, `体感${Math.round(at)}°`);
+      else if (at <= 3) up(1, `体感${Math.round(at)}°で冷える`);
+      const m2 = h.mm2 ?? 0;
+      if ((m2 >= 0.3 && (h.mm ?? 0) < 0.1) || ((h.mm ?? 0) >= 0.3 && m2 < 0.1)) up(1, `${h.hour}時 予報が割れている`);
+    }
+    const i0 = all.indexOf(hs[0]), i1 = all.indexOf(hs[hs.length - 1]);
+    if (name === '行き' && all.slice(Math.max(0, i0 - 3), i0).some(isRain)) up(1, '出る前まで雨（路面ぬれ）');
+    const after = name === '帰り' && !hs.some(isRain) && all.slice(i1 + 1, i1 + 3).find(isRain);
+    const pb = all[Math.max(0, i1 - 6)]?.pres, pe = all[i1]?.pres;
+    if (pb && pe && pb - pe >= 3) up(1, `気圧が下がっている（${Math.round(pb - pe)}hPa/6時間）`);
+    const strong = hs.filter(h => h.ws >= 4);
+    if (strong.length >= 2) {
+      const d = Math.abs(((strong[strong.length - 1].wd - strong[0].wd) % 360 + 540) % 360 - 180);
+      if (d >= 90) up(1, '風向きが急に変わる');
+    }
+    return { r, why, after: after ? `${after.hour}時ごろから雨（帰った後）` : '' };
+  }
+  function frontPattern(all, ds) {
+    const d = all.filter(h => h.date === ds || (h.date < ds && h.hour >= 18));
+    const s = d.findIndex(h => h.wd >= 135 && h.wd <= 225 && h.ws >= 3);
+    if (s < 0) return false;
+    const r = d.findIndex((h, i) => i > s && isRain(h));
+    if (r < 0) return false;
+    return d.some((h, i) => i > r && h.wd >= 270 && h.wd <= 360 && h.ws >= 5);
+  }
+
+  function commute(all, now) {
+    const isWd = d => d.getDay() >= 1 && d.getDay() <= 5;
+    const d = new Date(now);
+    if (!(isWd(d) && now.getHours() < 18)) { do { d.setDate(d.getDate() + 1); } while (!isWd(d)); }
+    const ds = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const nowKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
+    const today = ds === nowKey.slice(0, 10);
+    const pick = (a, b) => all.filter(h => h.date === ds && h.hour >= a && h.hour <= b && h.t >= nowKey);
+    const legs = [['行き', pick(6, 7), HEAD.go], ['帰り', pick(16, 20), HEAD.back]].filter(([, hs]) => hs.length);
+    if (!legs.length) { $('bike').innerHTML = ''; return null; }
+    const res = legs.map(([nm, hs, dir]) => ({ nm, hs, dir, ...judgeLeg(all, hs, dir, nm) }));
+    if (frontPattern(all, ds)) res.forEach(x => { if (x.nm === '帰り' && x.r < 2) { x.r = 2; x.why.push('南風→雨→北西の強風の崩れ方'); } });
+    const go = res.find(x => x.nm === '行き'), back = res.find(x => x.nm === '帰り');
+    let plan;
+    if (go && back) {
+      if (go.r === 3) plan = '朝は自転車を避ける（駅まで歩き・送ってもらう）。帰りも自転車なし';
+      else if (go.r === 0 && back.r === 0) plan = '往復とも完全自転車OK（片道約70分）';
+      else if (go.r === 0 && back.r === 1) plan = '完全自転車も可。帰りは風・体調しだいなので、迷ったら駅まで自転車＋電車';
+      else if (back.r === 3) plan = '駅まで自転車＋電車。帰りは駅から雨・強風→自転車は駅に置いて帰るか、雨具で短く';
+      else if (go.r <= 1 && back.r <= 1 && go.r + back.r <= 1) plan = '完全自転車も可（条件付き）。迷ったら駅まで自転車＋電車';
+      else plan = '駅まで自転車＋電車';
+    } else {
+      const x = res[0];
+      plan = `${x.nm}：${RANK_TXT[x.r]}`;
+    }
+    const worst = Math.max(...res.map(x => x.r));
+    const cold = Math.min(...res.flatMap(x => x.hs.map(h => h.at ?? h.temp)));
+    const bring = [res.some(x => x.hs.some(h => (h.pop ?? 0) >= 30 || isRain(h))) ? '雨具' : '', cold <= 5 ? '手袋・耳あて' : ''].filter(Boolean);
+    const when = today ? '今日' : `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`;
+    const stage = today && now.getHours() < 7 ? '当日朝の判断' : today ? '今日の帰り' : '前日の目安・朝にレーダーで見直す';
+    const legTxt = res.map(x => `${x.nm} ${RANK[x.r]}`).join('・');
+    const reasons = res.flatMap(x => x.why.slice(0, 2).map(w => `${x.nm}：${w}`)).concat(res.map(x => x.after).filter(Boolean)).slice(0, 3);
+    renderBike(res, when, stage, plan);
+    return [RANK_CLS[worst], '自転車', `${when}（${legTxt}）<b>${plan}</b>`,
+      [reasons.join('／'), cold <= 5 ? `体感${Math.round(cold)}°` : '', bring.length ? '持ち物：' + bring.join('・') : ''].filter(Boolean).join('　')];
+  }
+
+  function renderBike(res, when, stage, plan) {
+    const rows = res.map(x => {
+      const cells = x.hs.map(h => {
+        const [em] = icon(h.wc, h.night);
+        const hw = windRel(h, x.dir), wet = (h.mm ?? 0) >= 0.1;
+        return `<td><b>${h.hour}時</b></td><td>${em}</td><td class="${wet ? 'wet' : ''}">${wet ? h.mm.toFixed(1) + 'mm' : '–'}<br><small>${h.pop ?? '–'}%</small></td>`
+          + `<td class="${hw === '向かい' && h.ws >= 3 ? 'strong' : ''}"><span class="arw" style="transform:rotate(${h.wd + 180}deg)">↑</span> ${h.ws.toFixed(0)}<small>${h.gust ? '（' + h.gust.toFixed(0) + '）' : ''}</small><br><small>${hw}</small></td>`
+          + `<td>${Math.round(h.at ?? h.temp)}°</td>`;
+      });
+      return `<tr class="leg"><th colspan="5"><span class="rk r${x.r}">${RANK[x.r]}</span> ${x.nm}（${x.nm === '行き' ? '南東へ' : '北西へ'}）　${RANK_TXT[x.r]}${x.why.length ? `<small>　${x.why.join('・')}</small>` : ''}${x.after ? `<small>　${x.after}</small>` : ''}</th></tr>`
+        + cells.map(c => `<tr>${c}</tr>`).join('');
+    }).join('');
+    $('bike').innerHTML = `<h2>自転車通勤 ${when}　<span class="stage">${stage}</span></h2>
+      <p class="bplan">${plan}</p>
+      <table class="bk"><thead><tr><th>時刻</th><th>天気</th><th>雨</th><th>風 m/s（突風）</th><th>体感</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="small">A＝完全自転車（片道約70分）／B△＝条件付き／B＝尾張一宮駅まで自転車＋電車／C＝自転車は避ける。行きと帰りは別々に決めてよいが、完全自転車は往復走れる日だけ（片道だけ自転車にしない）。<b>体調がつらい日、しばらく乗っていない日は、Aの日でも強風の長距離は避ける。</b>前日に目安、当日朝6時前に雨雲とこの表で見直す。</p>`;
+  }
+
+  function label(h) { const n = new Date(); return h.date.slice(8, 10) == pad(n.getDate()) ? `${h.hour}時` : `明日${h.hour}時`; }
+
+  let map, layer, frames = [], idx = 0, playT = null, mode = 'jma';
+  const toJst = s => { const d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12))); return d; };
+  const tileUrl = f => `https://www.jma.go.jp/bosai/jmatile/data/nowc/${f.base}/none/${f.valid}/surf/hrpns/{z}/{x}/{y}.png`;
+  function initMap() {
+    map = L.map('map', { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([LAT, LON], 9);
+    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 13, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>' }).addTo(map);
+    layer = L.tileLayer('', { opacity: 0.78, maxNativeZoom: 10, maxZoom: 13, attribution: '気象庁' }).addTo(map);
+    L.circleMarker([LAT, LON], { radius: 6, color: '#1B2230', weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(map).bindTooltip('一宮駅のあたり');
+  }
+  async function loadFrames() {
+    const [n1, n2] = await Promise.all([j('https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N1.json'), j('https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N2.json')]);
+    const past = n1.map(x => ({ base: x.basetime, valid: x.validtime, fc: false })).sort((a, b) => a.valid.localeCompare(b.valid)).slice(-13);
+    const fut = n2.map(x => ({ base: x.basetime, valid: x.validtime, fc: true })).sort((a, b) => a.valid.localeCompare(b.valid));
+    const keep = frames[idx] && frames[idx].valid;
+    frames = past.concat(fut);
+    $('rng').max = frames.length - 1;
+    idx = past.length - 1;
+    show(idx);
+  }
+  function show(i) {
+    idx = i; $('rng').value = i;
+    const f = frames[i]; if (!f) return;
+    layer.setUrl(tileUrl(f));
+    const d = toJst(f.valid), nowF = frames.findIndex(x => x.fc) - 1;
+    const diff = Math.round((d - toJst(frames[nowF].valid)) / 60000);
+    const o = $('rtime'); o.className = f.fc ? 'fc' : '';
+    o.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}　${diff === 0 ? 'いま（実況）' : diff > 0 ? `${diff}分後（予測）` : `${-diff}分前`}`;
+  }
+  function play() {
+    if (playT) { clearInterval(playT); playT = null; $('play').textContent = '▶'; return; }
+    $('play').textContent = '❚❚';
+    playT = setInterval(() => show((idx + 1) % frames.length), 700);
+  }
+  function setMode(m) {
+    mode = m;
+    $('segJma').classList.toggle('on', m === 'jma'); $('segWindy').classList.toggle('on', m === 'windy');
+    $('rctl').style.display = $('rleg').style.display = m === 'jma' ? '' : 'none';
+    $('rnote').textContent = m === 'jma' ? '5分ごとの実況（1時間前から）と、1時間先までの予測。● が一宮駅のあたり。' : 'Windy：下の時間の帯で先の予報（数日先まで）を動かせます。';
+    const el = $('map');
+    if (m === 'windy') {
+      if (playT) play();
+      if (map) { map.remove(); map = null; }
+      el.innerHTML = `<iframe src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=m%2Fs&zoom=9&overlay=rain&product=ecmwf&level=surface&lat=${LAT}&lon=${LON}&detailLat=${LAT}&detailLon=${LON}&marker=true&message=true" loading="lazy" title="Windy"></iframe>`;
+    } else {
+      el.innerHTML = ''; initMap(); loadFrames().catch(() => { $('rtime').textContent = '読めませんでした'; });
+    }
+  }
+  $('segJma').addEventListener('click', () => mode !== 'jma' && setMode('jma'));
+  $('segWindy').addEventListener('click', () => mode !== 'windy' && setMode('windy'));
+  $('rng').addEventListener('input', e => { if (playT) play(); show(Number(e.target.value)); });
+  $('play').addEventListener('click', play);
+  const CAM = 'https://livecam.icc-media.co.jp/hls/2/master.m3u8';
+  let hls = null;
+  function loadScript(src) { return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+  async function camStart() {
+    $('cam').innerHTML = '<video id="camV" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>';
+    const v = $('camV');
+    if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = CAM; return; }
+    if (!window.Hls) await loadScript('https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js');
+    hls = new Hls(); hls.loadSource(CAM); hls.attachMedia(v);
+  }
+  function camStop() { if (hls) { hls.destroy(); hls = null; } if ($('camV')) { $('cam').innerHTML = '<button type="button" id="camBtn">映す</button>'; $('camBtn').addEventListener('click', camStart); } }
+  $('camBtn').addEventListener('click', camStart);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); });
+
+  initMap();
+  const run = () => {
+    loadWx().catch(e => { $('wxStat').className = 'pill bad'; $('wxStat').textContent = '天気を読めません'; $('wxHero').textContent = '天気予報を読めませんでした。少し待って開き直してください。'; });
+    if (mode === 'jma' && map) loadFrames().catch(() => { $('rtime').textContent = '読めませんでした'; });
+  };
+  run();
+  let wxT = setInterval(run, 5 * 60000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInterval(wxT); } else { run(); wxT = setInterval(run, 5 * 60000); } });
+}
+
+</script>
+<script>
+{ const ul = document.getElementById('wxPoints');
+  const drop = () => ul.querySelectorAll('li').forEach(li => { const t = li.querySelector('.tag'); if (t && t.textContent === '自転車') li.remove(); });
+  new MutationObserver(drop).observe(ul, { childList: true }); drop(); }
+</script>
+</body>
+</html>

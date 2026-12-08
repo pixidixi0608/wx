@@ -1,0 +1,15 @@
+{
+  "name": "一宮の天気（洗濯）",
+  "short_name": "洗濯",
+  "start_url": "./sentaku.html",
+  "display": "standalone",
+  "background_color": "#F6F7F9",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
