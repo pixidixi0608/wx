@@ -1,0 +1,35 @@
+# 一宮の天気の予報と観測を記録する（tools/record.mjs）。build-public.mjs が .github/workflows/record.yml に写す
+# 時刻は日本時間の 5:17・11:17・17:17（GitHub の混み具合で数分〜数十分遅れることがある）
+name: record
+on:
+  schedule:
+    - cron: '17 20 * * *'
+    - cron: '17 2 * * *'
+    - cron: '17 8 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: record
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/record.mjs
+        env:
+          YASUMI_ICS: ${{ secrets.YASUMI_ICS }}
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "record $(TZ=Asia/Tokyo date +%Y-%m-%d_%H%M)"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1

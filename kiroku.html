@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>予報の当たり具合（一宮）</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F6F7F9;--card:#fff;--ink:#1B2230;--muted:#5E6878;--line:#E2E6EC;
+  --sun:#E3A21A;--sun-soft:#FBEFD2;--sell:#1E8A4F;--sell-soft:#E1F3E8;--buy:#E0661B;--buy-soft:#FCE9DC;--use:#2E3B55;--idle:#B9C1CD}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:14px max(4vw,14px) 32px}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.live{background:var(--sell-soft);color:var(--sell)} .pill.bad{background:var(--buy-soft);color:var(--buy)}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.btitle{font-size:17px;color:var(--ink);font-weight:800}
+.foot{font-size:12px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
+.foot a{color:inherit}
+body.sentaku #bike{display:none}
+
+:root{--rain:#2F6FD6;--rain-soft:#E3EDFB;--rain-strong:#1747A6}
+.wx{margin-top:26px}
+.wxtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:14px}
+.wxtop h2{font-size:17px;margin:0;font-weight:800}
+.hero2{margin:10px 0 6px;font-size:clamp(20px,5vw,26px);line-height:1.3;font-weight:800;text-wrap:balance}
+.hero2 b{color:var(--rain)}
+.wxpoints{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.wxpoints li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.wxpoints li .tag{display:inline-block;min-width:3.6em;font-weight:800;margin-right:6px}
+.wxpoints li.ok .tag{color:var(--sell)} .wxpoints li.warn .tag{color:var(--buy)} .wxpoints li.rain .tag{color:var(--rain)}
+.wxcard{margin-bottom:14px}
+.hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+table.hr{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:14px}
+table.hr th{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:4px 8px 4px 0;white-space:nowrap;border-right:1px solid var(--line)}
+table.hr td{text-align:center;min-width:46px;padding:4px 2px;white-space:nowrap}
+table.hr tr.t td{font-weight:700;font-size:13px}
+table.hr td.day{border-left:2px solid var(--ink)}
+table.hr td.now{background:var(--sun-soft)}
+table.hr tr.ic td{font-size:20px;line-height:1.1}
+table.hr tr.pop td{vertical-align:bottom;height:54px}
+.pbar{width:20px;margin:0 auto;border-radius:4px 4px 0 0;background:var(--rain)}
+.pnum{font-size:12px;color:var(--muted)}
+.pnum.hi{color:var(--rain-strong);font-weight:800}
+table.hr tr.mm td.wet{background:var(--rain-soft);color:var(--rain-strong);font-weight:700}
+.arw{display:inline-block;font-size:15px;line-height:1}
+table.hr tr.wind td.strong{color:var(--buy);font-weight:800}
+table.hr tr.lau td{font-size:17px;font-weight:800}
+.lau-o{color:var(--sell)} .lau-s{color:#9A6A00} .lau-x{color:var(--buy)}
+table.hr tr.gen td{color:#9A6A00;font-size:13px}
+.jma{margin-top:10px;font-size:13px;color:var(--muted)}
+.jma b{color:var(--ink)}
+.jmarow{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.jmarow span{border-radius:6px;padding:2px 8px;background:var(--bg);font-variant-numeric:tabular-nums}
+.jmarow span.hi{background:var(--rain-soft);color:var(--rain-strong);font-weight:800}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.seg button{border:0;background:var(--card);font:inherit;font-size:14px;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--use);color:#fff}
+.map{height:min(70vw,380px);border-radius:10px;overflow:hidden;background:#EEF1F4}
+.map iframe{width:100%;height:100%;border:0;display:block}
+.rctl{display:flex;align-items:center;gap:10px;margin-top:8px}
+.rctl button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;font-size:16px;cursor:pointer}
+.rctl input{flex:1}
+.rctl output{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9.5em;text-align:right}
+.rctl output.fc{color:var(--rain)}
+.rleg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--muted);margin-top:6px}
+.rleg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.cam{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1B2230;display:flex;align-items:center;justify-content:center}
+.cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cam button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.small{font-size:13px;color:var(--muted);margin:6px 0 0}
+.wxlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wxlinks a{font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none}
+.brief{margin:12px 0 4px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.brieftop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.btitle{font-size:14px;font-weight:700;color:var(--muted)}
+.brief .hero2{margin:6px 0 8px}
+.brief .wxpoints{margin-bottom:6px}
+.more{font-size:14px;color:var(--rain);text-decoration:none;font-weight:600}
+.wxpoints li .sub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+#bike h2 .stage{font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:1px 8px;margin-left:4px}
+.bplan{font-size:17px;font-weight:800;margin:0 0 8px}
+table.bk{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+table.bk thead th{font-size:12px;color:var(--muted);font-weight:600;text-align:center;padding:2px 4px;border-bottom:1px solid var(--line)}
+table.bk td{text-align:center;padding:4px;border-bottom:1px solid var(--line)}
+table.bk td small{color:var(--muted);font-size:11px}
+table.bk td.wet{background:var(--rain-soft);color:var(--rain-strong);font-weight:700}
+table.bk td.strong{color:var(--buy);font-weight:800}
+table.bk tr.leg th{text-align:left;font-size:14px;padding:10px 0 4px;font-weight:700}
+table.bk tr.leg th small{font-weight:400;color:var(--muted)}
+.rk{display:inline-block;min-width:2.4em;text-align:center;border-radius:6px;padding:0 6px;color:#fff;font-weight:800}
+.rk.r0{background:var(--sell)} .rk.r1{background:#C08A00} .rk.r2{background:var(--buy)} .rk.r3{background:#B3261E}
+.wxpoints li.bad .tag{color:#B3261E}
+.more.out{margin-left:14px;color:var(--muted);font-weight:400}
+
+.lpstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,1fr);gap:6px;font-variant-numeric:tabular-nums;padding:11px 0 4px}
+.lpd{position:relative;border:1px solid var(--line);border-radius:10px;padding:8px 4px 10px;text-align:center;background:var(--card)}
+.lpd.run{background:var(--rain-soft);border-color:#C5D7F2}
+.lpd.pick{border:2px solid var(--sell);padding:7px 3px 9px}
+.lpdate{font-size:13px;font-weight:700;white-space:nowrap}
+.lpic{font-size:22px;line-height:1.3}
+.lpr{font-size:22px;font-weight:800;line-height:1.2}
+.lpwhy{font-size:11px;color:var(--muted);min-height:2.6em;line-height:1.3;margin-top:2px}
+.lppop,.lpdry{font-size:12px;margin-top:4px;line-height:1.3}
+.lppop small,.lpdry small{color:var(--muted);font-size:11px}
+.lpdry.dry-g{color:var(--sell);font-weight:700} .lpdry.dry-b{color:#9A6A00;font-weight:700}
+.lprel{font-size:11px;color:var(--muted);margin-top:4px}
+.lpfuton{font-size:11px;font-weight:800;color:var(--sell);margin-top:4px}
+.lpbadge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--sell);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:0 8px;white-space:nowrap}
+
+.bwh{font-size:13px;color:var(--muted);font-weight:700;margin:12px 0 2px}
+.bwstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(96px,1fr);gap:6px;font-variant-numeric:tabular-nums;padding:6px 0 4px}
+.bwd{border:1px solid var(--line);border-radius:10px;padding:8px 4px 9px;text-align:center;background:var(--card)}
+.bwd.pick{border:2px solid var(--sell);padding:7px 3px 8px}
+.bwd.off,.bwd.past{background:var(--bg);color:var(--muted)}
+.bwx{font-size:13px;margin-top:10px}
+.bwlegs{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.bwl{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bwl small{font-size:11px;color:var(--muted)}
+.bwp{font-size:12px;font-weight:700;margin-top:5px}
+.bwy{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3}
+.reclink{font-size:13px}
+body.sentaku .reclink{display:none}
+
+.kt{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;min-width:100%}
+.kt th,.kt td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:top}
+.kt thead th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+.kt tbody th{text-align:left;font-weight:600;white-space:nowrap}
+.kt small{color:var(--muted);font-size:11px;font-weight:400}
+.kmiss,.kfa{display:inline-block;margin-left:6px;font-size:11px;border-radius:999px;padding:0 6px}
+.kmiss{background:#FBE3E1;color:#B3261E} .kfa{background:#FFF1CC;color:#8A6100}
+.kna{color:var(--muted);font-size:12px}
+.kl{display:flex;gap:6px;justify-content:space-between;align-items:center;white-space:nowrap;border-radius:6px;padding:1px 5px;margin:1px 0}
+.kl small{color:var(--muted);font-size:10px}
+.k-hit{background:#E1F3E8} .k-miss{background:#FBE3E1} .k-fa{background:#FFF1CC} .k-act{font-weight:700}
+.kchip{display:inline-block;border-radius:6px;padding:0 6px;margin:0 3px}
+.kd td{min-width:110px}
+.card{margin-top:14px}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="brief" aria-label="予報の当たり具合">
+    <div class="brieftop"><h1 class="btitle" style="margin:0">予報の当たり具合（一宮）</h1><span class="pill" id="kStat">読み込み中…</span></div>
+    <p class="small" style="margin:6px 0 0">1日3回（朝5時・昼11時・夕方5時ごろ）、一宮の予報を自動で記録し、気象庁アメダスの実際の天気と比べています。洗濯・自転車の判定は、今の画面と同じ境目で出し直しています。</p>
+  </section>
+  <section class="card" id="kSum"></section>
+  <section class="card" id="kLead"></section>
+  <section class="card" id="kDays"></section>
+  <p class="foot">データ：Open-Meteo（気象庁モデルほか）・気象庁（予報・週間予報・アメダス）。記録は GitHub Actions が data/ にためています。／<a href="./">天気の画面に戻る</a></p>
+</div>
+<script>
+const WXC = (() => {
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const DIRS = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
+  const dirName = d => DIRS[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
+  const DIR8 = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
+  const dir8 = d => DIR8[Math.round(((d % 360) + 360) % 360 / 45) % 8];
+  const WD = ['日', '月', '火', '水', '木', '金', '土'];
+
+  function icon(c, night) {
+    if (c == null) return ['・', ''];
+    if (c === 0) return night ? ['🌙', '晴れ'] : ['☀️', '晴れ'];
+    if (c <= 2) return night ? ['🌙', '晴れ時々くもり'] : ['🌤️', '晴れ時々くもり'];
+    if (c === 3) return ['☁️', 'くもり'];
+    if (c === 45 || c === 48) return ['🌫️', '霧'];
+    if (c >= 51 && c <= 57) return ['🌦️', '霧雨'];
+    if (c >= 61 && c <= 67) return ['🌧️', '雨'];
+    if (c >= 71 && c <= 77) return ['🌨️', '雪'];
+    if (c >= 80 && c <= 82) return ['🌦️', 'にわか雨'];
+    if (c >= 85 && c <= 86) return ['🌨️', 'にわか雪'];
+    if (c >= 95) return ['⛈️', '雷雨'];
+    return ['・', ''];
+  }
+
+  function buildHours(m, p) {
+    const H = m.hourly, all = [];
+    const v = (k, i) => (H[k] ? H[k][i] : null);
+    for (let i = 0; i < H.time.length; i++) {
+      const t = H.time[i];
+      const h = {
+        t, date: t.slice(0, 10), day: Number(t.slice(8, 10)), hour: Number(t.slice(11, 13)),
+        temp: v('temperature_2m', i), rh: v('relative_humidity_2m', i), mm: v('precipitation', i), wc: v('weather_code', i),
+        ws: v('wind_speed_10m', i), wd: v('wind_direction_10m', i), sw: v('shortwave_radiation', i),
+        at: v('apparent_temperature', i), pres: v('pressure_msl', i),
+      };
+      const pi = p ? p.hourly.time.indexOf(t) : -1;
+      h.pop = pi >= 0 ? p.hourly.precipitation_probability[pi] : (H.precipitation_probability ? H.precipitation_probability[i] : null);
+      h.mm2 = pi >= 0 ? p.hourly.precipitation[pi] : (H.precipitation2 ? H.precipitation2[i] : null);
+      h.gust = pi >= 0 ? p.hourly.wind_gusts_10m[pi] : v('wind_gusts_10m', i);
+      if (h.sw == null && pi >= 0 && p.hourly.shortwave_radiation) h.sw = p.hourly.shortwave_radiation[pi];
+      if (h.ws == null) h.ws = 0;
+      if (h.wd == null) h.wd = 0;
+      h.night = (h.sw ?? 0) < 1 && (h.hour < 7 || h.hour > 16);
+      h.lau = laundry(h);
+      all.push(h);
+    }
+    return all;
+  }
+  function apparent(t, rh, ws) {
+    if (t == null || rh == null || ws == null) return null;
+    const e = rh / 100 * 6.105 * Math.exp(17.27 * t / (237.7 + t));
+    return Math.round((t + 0.33 * e - 0.70 * ws - 4.00) * 10) / 10;
+  }
+
+  function laundry(h) {
+    if (h.hour < 7 || h.hour > 16) return '';
+    if ((h.mm ?? 0) >= 0.3 || (h.pop ?? 0) >= 50) return 'x';
+    if ((h.pop ?? 0) >= 30 || (h.ws ?? 0) >= 7) return 's';
+    return 'o';
+  }
+  const LAU = { o: '<span class="lau-o">○</span>', s: '<span class="lau-s">△</span>', x: '<span class="lau-x">×</span>', '': '' };
+
+  function jmaWeek(jma) {
+    const m = {};
+    try {
+      const ts = jma[1].timeSeries[0], a = ts.areas[0];
+      ts.timeDefines.forEach((t, i) => { m[t.slice(0, 10)] = { pop: a.pops[i] === '' || a.pops[i] == null ? null : Number(a.pops[i]), rel: a.reliabilities[i] || '' }; });
+    } catch {}
+    return m;
+  }
+  function dayRating(all, ds, wk) {
+    const hs = all.filter(h => h.date === ds && h.hour >= 9 && h.hour <= 15);
+    if (hs.length < 5) return null;
+    const xs = hs.filter(h => h.lau === 'x'), ss = hs.filter(h => h.lau === 's');
+    let r = xs.length >= 3 ? 'x' : xs.length || ss.length ? 's' : 'o';
+    const pop = Math.max(...hs.map(h => h.pop ?? 0)), wsMax = Math.max(...hs.map(h => h.ws));
+    const why = [];
+    if (r === 'x') why.push('雨');
+    else if (xs.length) why.push(xs[0] === hs[0] ? `${xs[xs.length - 1].hour + 1}時ごろまで雨` : `${xs[0].hour}時ごろから雨`);
+    else {
+      if (pop >= 30) why.push(`降水${pop}%`);
+      if (wsMax >= 7) why.push(`風${wsMax.toFixed(0)}m/s`);
+    }
+    const w = (wk || {})[ds] || {};
+    if (w.pop != null && w.pop >= 50 && r === 'o') { r = 's'; why.push(`気象庁${w.pop}%`); }
+    if (w.pop != null && w.pop <= 20 && r === 'x') why.push('予報が割れる');
+    const rhs = hs.map(h => h.rh).filter(v => v != null), rh = rhs.length ? avg(rhs) : null;
+    const sws = hs.map(h => h.sw).filter(v => v != null), sw = sws.length ? avg(sws) : null;
+    let d = 0;
+    if (rh != null) { if (rh <= 60) d++; else if (rh >= 75) d--; }
+    if (sw != null) { if (sw >= 300) d++; else if (sw < 120) d--; }
+    const dry = r === 'x' ? '' : d >= 2 ? 'よく乾く' : d <= -1 ? '乾きにくい' : 'ふつう';
+    const mid = hs.find(h => h.hour === 12) || hs[0];
+    const futon = r === 'o' && dry === 'よく乾く' && pop <= 20 && wsMax < 5;
+    return { ds, r, why, pop, jpop: w.pop ?? null, rel: w.rel || '', dry, rh: rh == null ? null : Math.round(rh), wc: mid.wc, futon };
+  }
+
+  const HEAD = { go: 145, back: 325 };
+  const RANK = ['A', 'B△', 'B', 'C'];
+  const RANK_TXT = ['完全自転車OK', '条件付き（風・体調しだい）', '駅まで自転車＋電車', '自転車は避ける'];
+  const RANK_CLS = ['ok', 'warn', 'warn', 'bad'];
+  const isRain = h => (h.mm ?? 0) >= 0.3;
+  const headwind = (h, dir) => h.ws * Math.cos((h.wd - dir) * Math.PI / 180);
+  function windRel(h, dir) {
+    const c = Math.cos((h.wd - dir) * Math.PI / 180);
+    return c > 0.5 ? '向かい' : c < -0.5 ? '追い' : '横';
+  }
+  function judgeLeg(all, hs, dir, name) {
+    let r = 0; const why = [];
+    const up = (lv, msg) => { if (lv > r) r = lv; if (lv > 0 && !why.includes(msg)) why.push(msg); };
+    for (const h of hs) {
+      const hw = headwind(h, dir), at = h.at ?? h.temp, pop = h.pop ?? 0, g = h.gust ?? 0;
+      if ((h.mm ?? 0) >= 1) up(3, `${h.hour}時 雨${h.mm.toFixed(1)}mm`);
+      else if (isRain(h) || pop >= 50) up(2, `${h.hour}時 雨（${pop}%）`);
+      else if (pop >= 30) up(1, `${h.hour}時 降水確率${pop}%`);
+      if (h.ws >= 10 || g >= 18) up(3, `${h.hour}時 強風${h.ws.toFixed(0)}m/s`);
+      else if (h.ws >= 7 || hw >= 5 || g >= 15) up(2, `${h.hour}時 ${hw >= 3 ? '向かい風' : '風'}${h.ws.toFixed(0)}m/s${g >= 12 ? `（突風${g.toFixed(0)}）` : ''}`);
+      else if (h.ws >= 4 || hw >= 3 || g >= 12) up(1, `${h.hour}時 ${hw >= 3 ? '向かい風' : '風'}${h.ws.toFixed(0)}m/s${g >= 12 ? `（突風${g.toFixed(0)}）` : ''}`);
+      if (at != null && at <= 0) up(2, `体感${Math.round(at)}°`);
+      else if (at != null && at <= 3) up(1, `体感${Math.round(at)}°で冷える`);
+      if (h.mm2 != null) {
+        const m2 = h.mm2;
+        if ((m2 >= 0.3 && (h.mm ?? 0) < 0.1) || ((h.mm ?? 0) >= 0.3 && m2 < 0.1)) up(1, `${h.hour}時 予報が割れている`);
+      }
+    }
+    const i0 = all.indexOf(hs[0]), i1 = all.indexOf(hs[hs.length - 1]);
+    if (name === '行き' && all.slice(Math.max(0, i0 - 3), i0).some(isRain)) up(1, '出る前まで雨（路面ぬれ）');
+    const after = name === '帰り' && !hs.some(isRain) && all.slice(i1 + 1, i1 + 3).find(isRain);
+    const pb = all[Math.max(0, i1 - 6)]?.pres, pe = all[i1]?.pres;
+    if (pb && pe && pb - pe >= 3) up(1, `気圧が下がっている（${Math.round(pb - pe)}hPa/6時間）`);
+    const strong = hs.filter(h => h.ws >= 4);
+    if (strong.length >= 2) {
+      const d = Math.abs(((strong[strong.length - 1].wd - strong[0].wd) % 360 + 540) % 360 - 180);
+      if (d >= 90) up(1, '風向きが急に変わる');
+    }
+    return { r, why, after: after ? `${after.hour}時ごろから雨（帰った後）` : '' };
+  }
+  function frontPattern(all, ds) {
+    const d = all.filter(h => h.date === ds || (h.date < ds && h.hour >= 18));
+    const s = d.findIndex(h => h.wd >= 135 && h.wd <= 225 && h.ws >= 3);
+    if (s < 0) return false;
+    const r = d.findIndex((h, i) => i > s && isRain(h));
+    if (r < 0) return false;
+    return d.some((h, i) => i > r && h.wd >= 270 && h.wd <= 360 && h.ws >= 5);
+  }
+  function dayPlan(go, back, res) {
+    if (go && back) {
+      if (go.r === 3) return ['朝は自転車を避ける（駅まで歩き・送ってもらう）。帰りも自転車なし', '自転車なし'];
+      if (go.r === 0 && back.r === 0) return ['往復とも完全自転車OK（片道約70分）', '完全自転車'];
+      if (go.r === 0 && back.r === 1) return ['完全自転車も可。帰りは風・体調しだいなので、迷ったら駅まで自転車＋電車', '完全も可'];
+      if (back.r === 3) return ['駅まで自転車＋電車。帰りは駅から雨・強風→自転車は駅に置いて帰るか、雨具で短く', '駅まで＋電車'];
+      if (go.r <= 1 && back.r <= 1 && go.r + back.r <= 1) return ['完全自転車も可（条件付き）。迷ったら駅まで自転車＋電車', '完全も可'];
+      return ['駅まで自転車＋電車', '駅まで＋電車'];
+    }
+    const x = res[0];
+    return [`${x.nm}：${RANK_TXT[x.r]}`, `${x.nm}${RANK[x.r]}`];
+  }
+  function judgeDay(all, ds, nowKey) {
+    const pick = (a, b) => all.filter(h => h.date === ds && h.hour >= a && h.hour <= b && (!nowKey || h.t >= nowKey));
+    const legs = [['行き', pick(6, 7), HEAD.go], ['帰り', pick(16, 20), HEAD.back]].filter(([, hs]) => hs.length);
+    if (!legs.length) return null;
+    const res = legs.map(([nm, hs, dir]) => ({ nm, hs, dir, ...judgeLeg(all, hs, dir, nm) }));
+    if (frontPattern(all, ds)) res.forEach(x => { if (x.nm === '帰り' && x.r < 2) { x.r = 2; x.why.push('南風→雨→北西の強風の崩れ方'); } });
+    const go = res.find(x => x.nm === '行き'), back = res.find(x => x.nm === '帰り');
+    const [plan, short] = dayPlan(go, back, res);
+    return { ds, res, go, back, plan, short };
+  }
+
+  const YASUMI_URL = 'https://pixidixi0608.github.io/wx/data/yasumi.json';
+  function offDay(ds, yasumi) {
+    const d = new Date(ds + 'T12:00'), w = d.getDay();
+    if (w === 0 || w === 6) return WD[w];
+    return (yasumi && yasumi.days && yasumi.days[ds]) || '';
+  }
+
+  return { pad, ymd, avg, dirName, dir8, WD, icon, buildHours, apparent, laundry, LAU, jmaWeek, dayRating,
+    HEAD, RANK, RANK_TXT, RANK_CLS, isRain, headwind, windRel, judgeLeg, frontPattern, dayPlan, judgeDay, YASUMI_URL, offDay };
+})();
+
+{
+  const { pad, ymd, WD, buildHours, dayRating, jmaWeek, judgeDay, RANK, offDay } = WXC;
+  const $ = id => document.getElementById(id);
+  const j = u => fetch(u, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const D = 'data/';
+  const addDays = (ds, n) => { const d = new Date(ds + 'T12:00'); d.setDate(d.getDate() + n); return ymd(d); };
+  const diffDays = (a, b) => Math.round((new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 864e5);
+  const LAU_N = { o: 0, s: 1, x: 2 }, LAU_T = ['○', '△', '×'];
+  const RAIN_F = 0.3, RAIN_A = 0.5;
+  const sum = a => a.reduce((s, v) => s + v, 0);
+  const mean = a => (a.length ? sum(a) / a.length : null);
+  const f1 = v => (v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1));
+
+  function metrics(all, ds, actual, wk) {
+    const hs = all.filter(h => h.date === ds);
+    if (!hs.length) return null;
+    const win = hs.filter(h => h.hour >= 6 && h.hour <= 21);
+    const thr = actual ? RAIN_A : RAIN_F;
+    const miss = actual ? win.filter(h => h.mm == null).length : 0;
+    const wet = win.filter(h => (h.mm ?? 0) >= thr);
+    const temps = hs.map(h => h.temp).filter(v => v != null);
+    const wsw = hs.filter(h => h.hour >= 6 && h.hour <= 20).map(h => h.ws).filter(v => v != null);
+    const pops = win.map(h => h.pop).filter(v => v != null);
+    const m = {
+      rainy: wet.length > 0, start: wet.length ? wet[0].hour : null, mm: sum(win.map(h => h.mm ?? 0)), miss,
+      pop: pops.length ? Math.max(...pops) : null,
+      tmax: temps.length ? Math.max(...temps) : null, tmin: temps.length ? Math.min(...temps) : null,
+      wmax: wsw.length ? Math.max(...wsw) : null,
+      daySum: sum(hs.map(h => h.mm ?? 0)),
+    };
+    const lw = hs.filter(h => h.hour >= 9 && h.hour <= 15);
+    const lauOk = !actual || lw.every(h => h.mm != null && h.temp != null);
+    const lr = lauOk ? dayRating(all, ds, wk || {}) : null;
+    m.lau = lr ? LAU_N[lr.r] : null;
+    m.go = m.back = null;
+    const bw = hs.filter(h => (h.hour >= 6 && h.hour <= 7) || (h.hour >= 16 && h.hour <= 20));
+    const bikeOk = !actual || bw.every(h => h.mm != null && h.temp != null);
+    if (bikeOk) { const J = judgeDay(all, ds); if (J) { m.go = J.go ? J.go.r : null; m.back = J.back ? J.back.r : null; m.goWhy = J.go?.why || []; m.backWhy = J.back?.why || []; } }
+    return m;
+  }
+  const cmpOrd = (f, a) => (f == null || a == null ? '' : f === a ? 'hit' : f < a ? 'miss' : 'fa');
+  const cmpRain = (f, a) => (f == null || a == null ? '' : f.rainy === a.rainy ? 'hit' : a.rainy ? 'miss' : 'fa');
+
+  async function main() {
+    const idx = await j(D + 'index.json');
+    if (!idx) { $('kStat').textContent = '記録がまだありません'; return; }
+    const span = Number(new URLSearchParams(location.search).get('days')) || 14;
+    const todayStr = ymd(new Date());
+    const dates = [];
+    for (let i = 1; i <= span; i++) dates.push(addDays(todayStr, -i));
+    const yasumi = await j(D + 'yasumi.json');
+    const byDay = {};
+    idx.fc.forEach(f => { (byDay[f.slice(0, 10)] ||= []).push({ f, h: Number(f.slice(11, 13)) }); });
+    const pickEve = ds => (byDay[addDays(ds, -1)] || []).filter(x => x.h >= 15).sort((a, b) => a.h - b.h).pop()?.f;
+    const pickMorn = ds => (byDay[ds] || []).filter(x => x.h <= 7).sort((a, b) => a.h - b.h)[0]?.f;
+    const first = addDays(dates[dates.length - 1], -7);
+    const weekFiles = Object.keys(byDay).filter(d => d >= first && d < todayStr).map(d => byDay[d].sort((a, b) => a.h - b.h).pop().f);
+    const need = new Set([...dates.map(pickEve), ...dates.map(pickMorn), ...weekFiles].filter(Boolean));
+    const fc = {};
+    await Promise.all([...need].map(async f => { fc[f] = await j(D + 'fc/' + f); }));
+    const hoursCache = {};
+    const hoursOf = f => (hoursCache[f] ||= fc[f] && fc[f].m ? buildHours(fc[f].m, fc[f].p) : null);
+    const obs = {}, prev = {};
+    await Promise.all(dates.map(async ds => {
+      if (idx.obs.includes(ds)) obs[ds] = await j(D + 'obs/' + ds + '.json');
+      if (idx.prev.includes(ds)) prev[ds] = await j(D + 'prev/' + ds + '.json');
+    }));
+
+    const rows = dates.map(ds => {
+      const a = obs[ds] ? metrics(buildHours(obs[ds], null), ds, true) : null;
+      const fe = pickEve(ds), fm = pickMorn(ds);
+      let e = fe && hoursOf(fe) ? metrics(hoursOf(fe), ds, false, jmaWeek(fc[fe].jma)) : null;
+      if (!e && prev[ds]) {
+        const L1 = prev[ds].lead[1];
+        e = metrics(buildHours({ hourly: { time: prev[ds].time, precipitation: L1.precipitation, temperature_2m: L1.temperature_2m, wind_speed_10m: L1.wind_speed_10m } }, null), ds, false);
+        if (e) { e.lau = e.go = e.back = null; e.alt = true; }
+      }
+      const m = fm && hoursOf(fm) ? metrics(hoursOf(fm), ds, false, jmaWeek(fc[fm].jma)) : null;
+      return { ds, off: offDay(ds, yasumi), a, e, m, fe, fm };
+    });
+    const have = rows.filter(r => r.a && (r.e || r.m));
+    $('kStat').className = 'pill live';
+    $('kStat').textContent = `記録 ${idx.fc.length}回分・最終 ${idx.updated.slice(5).replace('-', '/').replace('T', ' ')}`;
+    renderSummary(rows);
+    renderLead(dates, obs, prev, fc, weekFiles);
+    renderDays(rows);
+    if (!have.length) $('kSum').insertAdjacentHTML('afterbegin', '<p class="bplan">まだ比べられる日がありません（前日夕の予報と実際がそろった日から出ます）。</p>');
+  }
+
+  function tally(rows, lead, n) {
+    const rs = rows.slice(0, n).filter(r => r.a && r[lead]);
+    const c = { hit: 0, miss: 0, fa: 0 };
+    const t = { rain: { ...c }, lau: { ...c }, bike: { ...c } };
+    const start = [], tmax = [], tmin = [], wmax = [];
+    let bikeMoved = 0;
+    for (const r of rs) {
+      const f = r[lead], a = r.a;
+      if (a.miss <= 2) { const k = cmpRain(f, a); if (k) t.rain[k]++; if (f.rainy && a.rainy) start.push(Math.abs(f.start - a.start)); }
+      const kl = cmpOrd(f.lau, a.lau); if (kl) t.lau[kl]++;
+      if (!r.off) for (const leg of ['go', 'back']) { const kb = cmpOrd(f[leg], a[leg]); if (kb) t.bike[kb]++; }
+      if (f.tmax != null && a.tmax != null) { tmax.push(f.tmax - a.tmax); tmin.push(f.tmin - a.tmin); }
+      if (f.wmax != null && a.wmax != null) wmax.push(f.wmax - a.wmax);
+      if (lead === 'm' && r.e && !r.off) for (const leg of ['go', 'back']) if (r.e[leg] != null && r.m[leg] != null && r.e[leg] !== r.m[leg]) bikeMoved++;
+    }
+    return { n: rs.length, t, start: mean(start), tmax: mean(tmax), tmaxAbs: mean(tmax.map(Math.abs)), tmin: mean(tmin), wmax: mean(wmax), bikeMoved };
+  }
+  const cnt = c => {
+    const n = c.hit + c.miss + c.fa;
+    return n ? `<b>${c.hit}/${n}</b> 一致<span class="kmiss">見逃し${c.miss}</span><span class="kfa">空振り${c.fa}</span>` : '<span class="kna">まだ無し</span>';
+  };
+  const sgn = v => (v == null ? '–' : `${v > 0 ? '+' : ''}${f1(v)}`);
+  function renderSummary(rows) {
+    const cols = [['e', 7, '前日夕の予報・7日'], ['m', 7, '当日朝の予報・7日'], ['e', 14, '前日夕の予報・14日'], ['m', 14, '当日朝の予報・14日']].map(([l, n, nm]) => ({ nm, ...tally(rows, l, n) }));
+    const tr = (label, f) => `<tr><th>${label}</th>${cols.map(c => `<td>${f(c)}</td>`).join('')}</tr>`;
+    $('kSum').innerHTML = `<h2>まとめ（比べられた日の数で）</h2>
+      <div class="hscroll"><table class="kt"><thead><tr><th></th>${cols.map(c => `<th>${c.nm}<br><small>${c.n}日</small></th>`).join('')}</tr></thead><tbody>
+      ${tr('雨が降るか（6〜21時）', c => cnt(c.t.rain))}
+      ${tr('降り始めのずれ', c => (c.start == null ? '–' : `${f1(c.start)}時間`))}
+      ${tr('最高気温の差（予報−実際）', c => `${sgn(c.tmax)}°<br><small>平均のずれ${f1(c.tmaxAbs)}°</small>`)}
+      ${tr('最低気温の差', c => `${sgn(c.tmin)}°`)}
+      ${tr('風の最大の差（6〜20時）', c => `${sgn(c.wmax)} m/s`)}
+      ${tr('洗濯の○△×（9〜15時）', c => cnt(c.t.lau))}
+      ${tr('自転車のランク（行き・帰り）', c => cnt(c.t.bike))}
+      ${tr('前日夕→当日朝で自転車が変わった', c => (c.nm.startsWith('当日朝') ? `${c.bikeMoved}回` : '–'))}
+      </tbody></table></div>
+      <p class="small">前日夕の列には、記録を始める前の日（12/11まで）だけ、Open-Meteo の1日前の予報を代わりに入れている（雨・気温・風だけ）。<b>見逃し</b>＝予報の方が軽かった（○・Aなのに降った・きつかった）。<b>空振り</b>＝予報の方が重かった（×・Cなのに平気だった）。見逃しは1回でも境目を見直す、空振りは2回以上続いたら緩める（安全側）。実際の洗濯・自転車は、観測（雨・風・気温）だけで同じ判定にかけた物で、降水確率は入らない。</p>`;
+  }
+
+  function renderLead(dates, obs, prev, fc, weekFiles) {
+    const L = [];
+    for (let d = 1; d <= 7; d++) {
+      const c = { hit: 0, miss: 0, fa: 0 }, tm = [];
+      for (const ds of dates) {
+        const p = prev[ds], o = obs[ds];
+        if (!p || !o) continue;
+        const ai = o.hourly.time.map((t, i) => i).filter(i => { const h = Number(o.hourly.time[i].slice(11, 13)); return h >= 6 && h <= 21; });
+        if (ai.filter(i => o.hourly.precipitation[i] == null).length > 2) continue;
+        const aRain = ai.some(i => (o.hourly.precipitation[i] ?? 0) >= RAIN_A);
+        const fRain = p.time.some((t, i) => { const h = Number(t.slice(11, 13)); return h >= 6 && h <= 21 && (p.lead[d].precipitation[i] ?? 0) >= RAIN_F; });
+        c[fRain === aRain ? 'hit' : aRain ? 'miss' : 'fa']++;
+        const at = o.hourly.temperature_2m.filter(v => v != null), ft = p.lead[d].temperature_2m.filter(v => v != null);
+        if (at.length >= 20 && ft.length) tm.push(Math.abs(Math.max(...ft) - Math.max(...at)));
+      }
+      L.push({ d, c, tm: mean(tm) });
+    }
+    const W = {};
+    for (const f of weekFiles) {
+      const s = fc[f]; if (!s || !s.jma) continue;
+      const sd = f.slice(0, 10), wk = jmaWeek(s.jma);
+      for (const [ds, v] of Object.entries(wk)) {
+        if (v.pop == null || !obs[ds] || !dates.includes(ds)) continue;
+        const pr = obs[ds].hourly.precipitation;
+        if (pr.filter(x => x == null).length > 3) continue;
+        const lead = diffDays(ds, sd);
+        if (lead < 1 || lead > 7) continue;
+        const w = (W[lead] ||= { wet: [], dry: [], rel: {} });
+        (sum(pr.map(x => x ?? 0)) >= 1 ? w.wet : w.dry).push(v.pop);
+        if (v.rel) w.rel[v.rel] = (w.rel[v.rel] || 0) + 1;
+      }
+    }
+    const pct = a => (a.length ? `${Math.round(mean(a))}%<small>（${a.length}日）</small>` : '–');
+    $('kLead').innerHTML = `<h2>何日先まで当てになるか</h2>
+      <div class="hscroll"><table class="kt"><thead><tr><th>何日前の予報</th>${L.map(x => `<th>${x.d}日前</th>`).join('')}</tr></thead><tbody>
+      <tr><th>雨が降るか（6〜21時）<br><small>気象庁モデル</small></th>${L.map(x => `<td>${cnt(x.c)}</td>`).join('')}</tr>
+      <tr><th>最高気温のずれ<br><small>気象庁モデル</small></th>${L.map(x => `<td>${x.tm == null ? '–' : f1(x.tm) + '°'}</td>`).join('')}</tr>
+      <tr><th>週間予報の降水確率<br><small>雨の日の平均</small></th>${L.map(x => `<td>${W[x.d] ? pct(W[x.d].wet) : '–'}</td>`).join('')}</tr>
+      <tr><th>週間予報の降水確率<br><small>雨でない日の平均</small></th>${L.map(x => `<td>${W[x.d] ? pct(W[x.d].dry) : '–'}</td>`).join('')}</tr>
+      </tbody></table></div>
+      <p class="small">気象庁モデル＝Open-Meteo の過去の予報（その日に向けて1〜7日前に出ていた予報）。週間予報＝気象庁（愛知県）、雨の日＝その日に1mm以上。雨の日の平均が高く、雨でない日の平均が低いほど、その先の日数まで当てにできる。差が縮む所が「当てにしにくくなる日数」のめやす。週間予報の行は、記録を始めた日（12/12）から少しずつ埋まる。</p>`;
+  }
+
+  const RC = { hit: 'k-hit', miss: 'k-miss', fa: 'k-fa', '': '' };
+  function renderDays(rows) {
+    const rainTxt = m => (!m ? '–' : m.rainy ? `${m.start}時〜 ${f1(m.mm)}mm` : 'なし');
+    const line = (lab, txt, cls) => `<div class="kl ${cls || ''}"><small>${lab}</small>${txt}</div>`;
+    const trio = (r, fmt, cmp) => line(r.e && r.e.alt ? '前日※' : '前日夕', r.e ? fmt(r.e) : '–', r.e && r.a ? RC[cmp(r.e, r.a)] : '') + line('当日朝', r.m ? fmt(r.m) : '–', r.m && r.a ? RC[cmp(r.m, r.a)] : '') + line('実際', r.a ? fmt(r.a) : '–', 'k-act');
+    const body = rows.map(r => {
+      const d = new Date(r.ds + 'T12:00');
+      const head = `<th>${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）${r.off && !/[土日]/.test(r.off) ? `<br><small>${r.off}</small>` : ''}${r.a && r.a.miss > 2 ? '<br><small>観測の欠けあり</small>' : ''}</th>`;
+      const bike = leg => (r.off ? '<span class="kna">休み</span>' : trio(r, m => (m[leg] == null ? '–' : `<span class="rk r${m[leg]}">${RANK[m[leg]]}</span>`), (f, a) => cmpOrd(f[leg], a[leg])));
+      return `<tr>${head}
+        <td>${trio(r, rainTxt, (f, a) => (a.miss > 2 ? '' : cmpRain(f, a)))}</td>
+        <td>${line('前日夕', r.e && r.e.pop != null ? r.e.pop + '%' : '–')}${line('当日朝', r.m && r.m.pop != null ? r.m.pop + '%' : '–')}</td>
+        <td>${trio(r, m => `${f1(m.tmax)}° / ${f1(m.tmin)}°`, () => '')}</td>
+        <td>${trio(r, m => `${f1(m.wmax)}`, () => '')}</td>
+        <td>${trio(r, m => (m.lau == null ? '–' : LAU_T[m.lau]), (f, a) => cmpOrd(f.lau, a.lau))}</td>
+        <td>${bike('go')}</td><td>${bike('back')}</td></tr>`;
+    }).join('');
+    $('kDays').innerHTML = `<h2>日ごとの一覧（新しい順）</h2>
+      <div class="hscroll"><table class="kt kd"><thead><tr><th>日</th><th>雨（6〜21時）</th><th>降水確率<br><small>最大</small></th><th>最高 / 最低</th><th>風の最大<br><small>m/s</small></th><th>洗濯<br><small>9〜15時</small></th><th>自転車 行き<br><small>6〜7時</small></th><th>自転車 帰り<br><small>16〜20時</small></th></tr></thead><tbody>${body}</tbody></table></div>
+      <p class="small">色：<span class="k-hit kchip">一致</span><span class="k-miss kchip">見逃し</span><span class="k-fa kchip">空振り</span>。前日夕＝前の日の夕方5時ごろの予報、当日朝＝その日の朝5時ごろの予報（記録がない日は–）。前日※＝記録を始める前の日の代わり（Open-Meteo の1日前の予報。降水確率・洗濯・自転車は無し）。実際＝気象庁アメダス（雨は一宮、気温・風は愛西）。雨は0.5mm刻みで、突風はその日の最大を更新した時間だけ分かる。</p>`;
+  }
+
+  main().catch(e => { $('kStat').className = 'pill bad'; $('kStat').textContent = '読めませんでした'; console.error(e); });
+}
+
+</script>
+</body>
+</html>
