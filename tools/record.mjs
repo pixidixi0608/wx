@@ -180,12 +180,17 @@ async function yasumi() {
       }
       ev = null;
     } else if (ev) {
-      const m = ln.match(/^(DTSTART|DTEND);VALUE=DATE:(\d{8})$/);
+      const m = ln.match(/^(DTSTART|DTEND)[^:]*:(\d{8})$/);
       if (m) ev[m[1] === 'DTSTART' ? 's' : 'e'] = `${m[2].slice(0, 4)}-${m[2].slice(4, 6)}-${m[2].slice(6, 8)}`;
       else if (ln.startsWith('SUMMARY')) ev.sum = ln.slice(ln.indexOf(':') + 1);
       else if (ln.startsWith('STATUS:')) ev.status = ln.slice(7);
     }
   }
+  // 読めたか（中身は出さず、形だけ）。予定が1件も読めない時は、前のファイルを残す（空で上書きしない）
+  const nEv = lines.filter(l => l === 'BEGIN:VEVENT').length;
+  const kinds = [...new Set(lines.filter(l => /^DT(START|END)/.test(l)).map(l => l.split(':')[0]))];
+  log('yasumi ics:', 'head=' + (lines[0] || '').slice(0, 15), 'events=' + nEv, 'dt=' + kinds.join('|'));
+  if (!nEv) { log('yasumi: no events read, keep file'); return; }
   write('yasumi.json', { updated: `${today}T${pad(hourNow)}:00`, from, to, days: Object.fromEntries(Object.entries(days).sort()) });
   log('yasumi', Object.keys(days).length);
 }
