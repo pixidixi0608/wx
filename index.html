@@ -108,6 +108,9 @@ table.bk tr.leg th small{font-weight:400;color:var(--muted)}
 .lpd.pick{border:2px solid var(--sell);padding:7px 3px 9px}
 .lpdate{font-size:13px;font-weight:700;white-space:nowrap}
 .lpic{font-size:22px;line-height:1.3}
+.lpsplit{color:#8A5A00;font-weight:700;white-space:nowrap}
+.lphow{margin-top:6px;font-size:12px;color:var(--muted)} .lphow summary{cursor:pointer;padding:6px 0;font-weight:600} .lphow ul{margin:2px 0 0;padding-left:1.2em;line-height:1.6}
+.lptemp{font-size:14px;line-height:1.3;white-space:nowrap} .lptemp b{color:#B8321F} .lptemp span{color:#1F57B5;font-weight:700} .lptemp i{color:var(--muted);font-style:normal;margin:0 2px}
 .lpr{font-size:22px;font-weight:800;line-height:1.2}
 .lpwhy{font-size:11px;color:var(--muted);min-height:2.6em;line-height:1.3;margin-top:2px}
 .lppop,.lpdry{font-size:12px;margin-top:4px;line-height:1.3}
@@ -280,7 +283,8 @@ const WXC = (() => {
     }
     const w = (wk || {})[ds] || {};
     if (w.pop != null && w.pop >= 50 && r === 'o') { r = 's'; why.push(`気象庁${w.pop}%`); }
-    if (w.pop != null && w.pop <= 20 && r === 'x') why.push('予報が割れる');
+    const ra = hs.filter(h => (h.mm ?? 0) >= 0.3).length, two = hs.every(h => h.mm2 != null), rb = hs.filter(h => (h.mm2 ?? 0) >= 0.3).length;
+    const split = (two && ((ra >= 3 && rb === 0) || (rb >= 3 && ra === 0))) || (w.pop != null && w.pop <= 20 && r === 'x');
     const rhs = hs.map(h => h.rh).filter(v => v != null), rh = rhs.length ? avg(rhs) : null;
     const sws = hs.map(h => h.sw).filter(v => v != null), sw = sws.length ? avg(sws) : null;
     let d = 0;
@@ -289,7 +293,9 @@ const WXC = (() => {
     const dry = r === 'x' ? '' : d >= 2 ? 'よく乾く' : d <= -1 ? '乾きにくい' : 'ふつう';
     const mid = hs.find(h => h.hour === 12) || hs[0];
     const futon = r === 'o' && dry === 'よく乾く' && pop <= 20 && wsMax < 5;
-    return { ds, r, why, pop, jpop: w.pop ?? null, rel: w.rel || '', dry, rh: rh == null ? null : Math.round(rh), wc: mid.wc, futon };
+    const tps = all.filter(h => h.date === ds).map(h => h.temp).filter(v => v != null);
+    const tmax = tps.length ? Math.round(Math.max(...tps)) : null, tmin = tps.length ? Math.round(Math.min(...tps)) : null;
+    return { ds, tmax, tmin, r, why, split, pop, jpop: w.pop ?? null, rel: w.rel || '', dry, rh: rh == null ? null : Math.round(rh), wc: mid.wc, futon };
   }
 
   const HEAD = { go: 145, back: 325 };
@@ -554,8 +560,8 @@ const WXC = (() => {
     const cells = days.map(d => {
       const [em, wn] = icon(d.wc, false);
       return `<div class="lpd${run.has(d.ds) ? ' run' : ''}${d === pick ? ' pick' : ''}">`
-        + `<div class="lpdate">${nm(d)}</div><div class="lpic" title="${wn}">${em}</div><div class="lpr">${LAU[d.r]}</div>`
-        + `<div class="lpwhy">${d.why.join('・') || '&nbsp;'}</div>`
+        + `<div class="lpdate">${nm(d)}</div><div class="lpic" title="${wn}">${em}</div>${d.tmax != null ? `<div class="lptemp" aria-label="最高${d.tmax}度、最低${d.tmin}度"><b>${d.tmax}°</b><i>/</i><span>${d.tmin}°</span></div>` : ''}<div class="lpr">${LAU[d.r]}</div>`
+        + `<div class="lpwhy">${d.why.join('・') || (d.split ? '' : '&nbsp;')}${d.split ? `${d.why.length ? '<br>' : ''}<b class="lpsplit">予報が割れる</b>` : ''}</div>`
         + `<div class="lppop">降水${d.pop}%${d.jpop != null ? `<br><small>気象庁${d.jpop}%</small>` : ''}</div>`
         + `<div class="lpdry ${DRYC[d.dry]}">${d.dry || '—'}${d.dry ? `<br><small>湿度${d.rh}%</small>` : ''}</div>`
         + (d.futon ? '<div class="lpfuton">布団も◎</div>' : '')
@@ -563,10 +569,19 @@ const WXC = (() => {
         + (d === pick ? '<div class="lpbadge">多めに</div>' : '')
         + '</div>';
     }).join('');
+    const howOpen = !!$('lplan').querySelector('details[open]');
     $('lplan').innerHTML = `<h2>この先の洗濯（日中9〜15時・7日分）</h2>
       <p class="bplan">${msg}</p>${far ? `<p class="small" style="margin:-4px 0 8px">${far}</p>` : ''}
       <div class="hscroll"><div class="lpstrip">${cells}</div></div>
-      <p class="small">○△×は日中9〜15時。×＝雨が3時間以上、△＝雨が少し・降水確率30%以上・風7m/s以上・気象庁の週間予報で50%以上、○＝それ以外。×か△が2日以上続く時（青い地）は、その前の○の日を「多めに」にしています。乾きやすさは湿度と日差しの目安で、○△×には使っていません。「布団も◎」＝○でよく乾き、降水確率20%以下・風5m/s未満の日。信頼度は気象庁の週間予報（A＝当たりやすい〜C＝変わりやすい）。</p>`;
+      <details class="lphow"${howOpen ? ' open' : ''}><summary>見方</summary><ul>
+        <li><b>気温</b>：1日の最高（赤）／最低（青）</li>
+        <li><b>○△×</b>（日中9〜15時）：×＝雨が3時間以上、△＝雨が少し・降水確率30%以上・風7m/s以上・気象庁の週間予報で50%以上、○＝それ以外</li>
+        <li><b>予報が割れる</b>：見ている予報どうしで、雨が降る・降らないが食い違う日。変わりやすいので直前に見直す</li>
+        <li><b>多めに</b>：×か△が2日以上続く時（青い地）、その前の○の日</li>
+        <li><b>乾きやすさ</b>：湿度と日差しの目安で、○△×には使っていません</li>
+        <li><b>布団も◎</b>：○でよく乾き、降水確率20%以下・風5m/s未満の日</li>
+        <li><b>信頼度</b>：気象庁の週間予報（A＝当たりやすい〜C＝変わりやすい）</li>
+      </ul></details>`;
   }
 
   function commute(all, now, jma) {
