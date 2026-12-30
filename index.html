@@ -4,202 +4,321 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f8f2e6">
 <title>一宮の天気</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
-:root{color-scheme:light;--bg:#F6F7F9;--card:#fff;--ink:#1B2230;--muted:#5E6878;--line:#E2E6EC;
-  --sun:#E3A21A;--sun-soft:#FBEFD2;--sell:#1E8A4F;--sell-soft:#E1F3E8;--buy:#E0661B;--buy-soft:#FCE9DC;--use:#2E3B55;--idle:#B9C1CD}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1080px;margin:0 auto;padding:14px max(4vw,14px) 32px}
-.pill{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pill.live{background:var(--sell-soft);color:var(--sell)} .pill.bad{background:var(--buy-soft);color:var(--buy)}
-.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.card h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600}
-.btitle{font-size:17px;color:var(--ink);font-weight:800}
-.foot{font-size:12px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
-.foot a{color:inherit}
-body.sentaku #bike{display:none}
 
-:root{--rain:#2F6FD6;--rain-soft:#E3EDFB;--rain-strong:#1747A6}
-.wx{margin-top:26px}
-.wxtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:14px}
-.wxtop h2{font-size:17px;margin:0;font-weight:800}
-.hero2{margin:10px 0 6px;font-size:clamp(20px,5vw,26px);line-height:1.3;font-weight:800;text-wrap:balance}
-.hero2 b{color:var(--rain)}
-.wxpoints{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
-.wxpoints li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
-.wxpoints li .tag{display:inline-block;min-width:3.6em;font-weight:800;margin-right:6px}
-.wxpoints li.ok .tag{color:var(--sell)} .wxpoints li.warn .tag{color:var(--buy)} .wxpoints li.rain .tag{color:var(--rain)}
-.wxcard{margin-bottom:14px}
-.hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
-table.hr{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:14px}
-table.hr th{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:4px 8px 4px 0;white-space:nowrap;border-right:1px solid var(--line)}
-table.hr td{text-align:center;min-width:46px;padding:4px 2px;white-space:nowrap}
-table.hr tr.t td{font-weight:700;font-size:13px}
-table.hr td.day{border-left:2px solid var(--ink)}
-table.hr td.now{background:var(--sun-soft)}
-table.hr tr.ic td{font-size:20px;line-height:1.1}
-table.hr tr.pop td{vertical-align:bottom;height:54px}
-.pbar{width:20px;margin:0 auto;border-radius:4px 4px 0 0;background:var(--rain)}
-.pnum{font-size:12px;color:var(--muted)}
-.pnum.hi{color:var(--rain-strong);font-weight:800}
+:root{color-scheme:light;
+  --card:#fff;--band:#f8f2e6;--band-line:#ebe1cc;--bg:#f6f4ef;
+  --ink:#28303f;--muted:#596170;--line:#e4e0d6;
+  --navy:#3a4660;--now:#fbe08d;--now-line:#dfb23a;--now-soft:#fdf3d0;
+  --sun:#E3A21A;--sell:#1E8A6E;--sell-ink:#1a6d4c;--sell-soft:#e2f1e8;--buy:#C9512B;--buy-ink:#a8470c;--buy-soft:#fbe9dc;--use:#3a4660;--idle:#B9C1CD;
+  --rain:#2F6FD6;--rain-soft:#E3EDFB;--rain-strong:#1747A6;--amber-ink:#805800;--bad:#a11d2b;
+  --head:"M PLUS Rounded 1c","BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;
+  --body:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --c:var(--navy);--s:#eef0f3;--cp:16px}
+.c-blue{--c:#3f628f;--s:#eaf0f7}.c-coral{--c:#9c5445;--s:#f9ece8}.c-teal{--c:#44735f;--s:#e8f2ec}.c-orange{--c:#985623;--s:#faeee1}
+.c-navy{--c:#3a4660;--s:#eef0f3}.c-slate{--c:#5d6573;--s:#f0f1f3}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip}
+a{-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+.ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+
+.band{background:var(--band);border-bottom:1px solid var(--band-line);padding:calc(16px + env(safe-area-inset-top,0px)) 0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-bottom:12px}
+.top h1{font:800 clamp(23px,6.4vw,36px)/1.25 var(--head);margin:0}
+.clock{display:flex;align-items:center;gap:8px;margin:0;font:700 15px/1 var(--body);white-space:nowrap}
+.clock b{font:800 24px/1 var(--head);font-variant-numeric:tabular-nums}
+.nowtag{display:inline-block;font:800 13px/1 var(--head);background:var(--navy);color:#fff;border-radius:99px;padding:4px 9px;white-space:nowrap}
+.now2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start}
+main.wrap{padding-top:18px;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px));display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.wx{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:clip;padding:0 var(--cp) var(--cp);scroll-margin-top:10px}
+.card h2{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;margin:0 calc(var(--cp)*-1) 14px;padding:9px var(--cp);background:var(--s);color:var(--c);font:800 19px/1.35 var(--head)}
+.card h2 i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;flex:none}
+.card h2 i svg{display:block;width:20px;height:20px}
+.card h2 small{font:400 14px/1.4 var(--body);color:var(--muted)}
+.card h2 .pill{margin-left:auto}
+.card h3{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font:800 16px/1.4 var(--head);color:var(--ink);margin:16px 0 8px}
+.card h3:first-child{margin-top:0}
+.card h3 small{font:400 13px/1.4 var(--body);color:var(--muted)}
+.pill{font:400 13px/1.4 var(--body);padding:3px 10px;border-radius:99px;background:#fff;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.live{color:var(--sell-ink)} .pill.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sell);margin-right:6px;vertical-align:1px}
+.pill.bad{background:var(--buy-soft);color:var(--buy-ink);font-weight:700}
+.small{font-size:13px;color:var(--muted);margin:8px 0 0}
+.small a,.note a,.more,.how a{color:#2b5ba8}
+.hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 calc(var(--cp)*-1);padding:0 var(--cp)}
+.how{margin-top:10px;font-size:13px;color:var(--muted)} .how summary{cursor:pointer;padding:6px 0;font-weight:700} .how ul{margin:2px 0 0;padding-left:1.2em;display:grid;gap:4px} .how b{color:var(--ink)}
+
+
+.nowbox{background:var(--now);border:1px solid var(--now-line);border-radius:14px;padding:10px 14px}
+.wxnow{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:0 12px}
+.wxnow .ni{font-size:44px;line-height:1.1}
+.wxnow .nt{font:800 44px/1 var(--head);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wxnow .nt small{font-size:24px}
+.wxnow .na{display:block;font:700 14px/1.3 var(--body);margin-top:3px}
+.wxnow .na b{font:800 17px/1 var(--head)}
+.wxnow .nd{display:grid;gap:2px;justify-self:end;font-size:14px;line-height:1.45}
+.wxnow .nd span{display:grid;grid-template-columns:2.4em 1fr;gap:4px} .wxnow .nd b{font-weight:700;font-variant-numeric:tabular-nums}
+.wxnow .ns{grid-column:1/-1;font-size:12.5px;line-height:1.4;color:#54492a;margin-top:5px}
+.wxnow.wait{display:block}
+
+.hero2{margin:12px 0 10px;font:800 clamp(18px,4.7vw,21px)/1.45 var(--head);text-wrap:balance}
+.hero2,.bplan,.wxpoints li,.small,.how li,.bwr .bt,.wxnow .ns{word-break:auto-phrase} 
+.hero2 b{color:var(--rain-strong)}
+.wxpoints{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.wxpoints li{border-bottom:1px solid var(--line);padding:9px 0;font-size:15px;line-height:1.6}
+.wxpoints .tag{display:inline-flex;align-items:center;gap:4px;font:800 14px/1.3 var(--head);border-radius:99px;padding:3px 10px 3px 7px;margin-right:8px;background:var(--s);color:var(--c);text-decoration:none;white-space:nowrap;vertical-align:1px}
+.wxpoints .tag svg{width:17px;height:17px;flex:none}
+.wxpoints li.ok{--c:var(--sell-ink);--s:var(--sell-soft)} .wxpoints li.warn{--c:var(--buy-ink);--s:var(--buy-soft)} .wxpoints li.bad{--c:#fff;--s:var(--bad)} .wxpoints li.rain{--c:var(--rain-strong);--s:var(--rain-soft)}
+.wxpoints .sub{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.55}
+.wxpoints .also{display:block;font-size:14px;margin-top:5px}
+.legs{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-top:3px} .legs>span:not(.st){display:inline-flex;align-items:center;gap:4px} .legs .rk{font-size:13.5px;min-width:2.3em;padding:0 5px}
+.jump{display:flex;gap:6px;margin-top:12px}
+.jump a{flex:1 1 0;display:grid;justify-items:center;gap:2px;padding:7px 2px 6px;border-radius:12px;background:var(--s);color:var(--c);font:800 13px/1.2 var(--head);text-decoration:none;white-space:nowrap}
+.jump svg{width:22px;height:22px}
+.more{display:inline-block;font-size:14px;margin-top:10px}
+
+
+table.hr{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:15px}
+table.hr th{position:sticky;left:0;z-index:1;background:var(--card);text-align:left;font-weight:700;color:var(--muted);font-size:13px;padding:4px 8px 4px 0;white-space:nowrap;border-right:1px solid var(--line)}
+table.hr td{text-align:center;min-width:48px;padding:4px 2px;white-space:nowrap}
+table.hr tr.t td{font-weight:700;font-size:14px;vertical-align:bottom;line-height:1.35}
+table.hr tr.t td small{display:block;font-size:12.5px;color:var(--c)}
+table.hr td.day{border-left:2px solid var(--navy)}
+table.hr tr.ic td{font-size:21px;line-height:1.1}
+table.hr tr.pop td{vertical-align:bottom;height:56px}
+.pbar{width:22px;margin:0 auto;border-radius:4px 4px 0 0;background:var(--rain)}
+.pnum{font-size:13px;color:var(--muted)}
+.pnum.hi{color:var(--rain-strong);font-weight:700}
 table.hr tr.mm td.wet{background:var(--rain-soft);color:var(--rain-strong);font-weight:700}
 .arw{display:inline-block;font-size:15px;line-height:1}
-table.hr tr.wind td.strong{color:var(--buy);font-weight:800}
-table.hr tr.lau td{font-size:17px;font-weight:800}
-.lau-o{color:var(--sell)} .lau-s{color:#9A6A00} .lau-x{color:var(--buy)}
-table.hr tr.gen td{color:#9A6A00;font-size:13px}
-.jma{margin-top:10px;font-size:13px;color:var(--muted)}
+table.hr tr.wind td.strong{color:var(--buy-ink);font-weight:700}
+table.hr tr.lau td{font-size:18px;font-weight:700}
+.lau-o{color:var(--sell-ink)} .lau-s{color:var(--amber-ink)} .lau-x{color:var(--bad)}
+table.hr tr.gen td{color:var(--amber-ink);font-size:14px}
+
+table.hr td.now{background:var(--now);min-width:58px;font-weight:700;border-left:2px solid var(--now-line);border-right:2px solid var(--now-line)}
+table.hr tr:first-child td.now{border-top:2px solid var(--now-line);border-radius:12px 12px 0 0;padding-top:7px}
+table.hr tr:last-child td.now{border-bottom:2px solid var(--now-line);border-radius:0 0 12px 12px}
+table.hr tr.mm td.now.wet{background:#cfe0f8} table.hr td.now .pnum{color:var(--ink)}
+.jma{margin-top:12px;font-size:14px;color:var(--muted)}
 .jma b{color:var(--ink)}
-.jmarow{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.jmarow span{border-radius:6px;padding:2px 8px;background:var(--bg);font-variant-numeric:tabular-nums}
-.jmarow span.hi{background:var(--rain-soft);color:var(--rain-strong);font-weight:800}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
-.seg button{border:0;background:var(--card);font:inherit;font-size:14px;padding:6px 12px;cursor:pointer;color:var(--muted)}
-.seg button.on{background:var(--use);color:#fff}
-.map{height:min(70vw,380px);border-radius:10px;overflow:hidden;background:#EEF1F4}
+.jmarow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.jmarow span{border-radius:8px;padding:3px 9px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.jmarow span.hi{background:var(--rain-soft);color:var(--rain-strong);font-weight:700}
+.jmarow span.cur{background:var(--now);box-shadow:0 0 0 1px var(--now-line);font-weight:700}
+.jmarow .nowtag{background:var(--navy);color:#fff;border-radius:99px;font-size:12px;padding:3px 7px;margin-right:6px}
+
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;font:inherit;font-size:15px;padding:7px 14px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--navy);color:#fff;font-weight:700}
+.map{height:min(70vw,380px);border-radius:12px;overflow:hidden;background:#EEF1F4}
 .map iframe{width:100%;height:100%;border:0;display:block}
-.rctl{display:flex;align-items:center;gap:10px;margin-top:8px}
-.rctl button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;font-size:16px;cursor:pointer}
-.rctl input{flex:1}
-.rctl output{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9.5em;text-align:right}
-.rctl output.fc{color:var(--rain)}
-.rleg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--muted);margin-top:6px}
-.rleg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
-.cam{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1B2230;display:flex;align-items:center;justify-content:center}
-.cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.cam button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;font:inherit;font-weight:700;cursor:pointer}
-.small{font-size:13px;color:var(--muted);margin:6px 0 0}
-.wxlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.wxlinks a{font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none}
-.brief{margin:12px 0 4px;padding-bottom:12px;border-bottom:2px solid var(--line)}
-.brieftop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.btitle{font-size:14px;font-weight:700;color:var(--muted)}
-.brief .hero2{margin:6px 0 8px}
-.brief .wxpoints{margin-bottom:6px}
-.more{font-size:14px;color:var(--rain);text-decoration:none;font-weight:600}
-.wxpoints li .sub{display:block;font-size:13px;color:var(--muted);margin-top:2px}
-#bike h2 .stage{font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:1px 8px;margin-left:4px}
-.bplan{font-size:17px;font-weight:800;margin:0 0 8px}
-table.bk{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
-table.bk thead th{font-size:12px;color:var(--muted);font-weight:600;text-align:center;padding:2px 4px;border-bottom:1px solid var(--line)}
-table.bk td{text-align:center;padding:4px;border-bottom:1px solid var(--line)}
-table.bk td small{color:var(--muted);font-size:11px}
-table.bk td.wet{background:var(--rain-soft);color:var(--rain-strong);font-weight:700}
-table.bk td.strong{color:var(--buy);font-weight:800}
-table.bk tr.leg th{text-align:left;font-size:14px;padding:10px 0 4px;font-weight:700}
-table.bk tr.leg th small{font-weight:400;color:var(--muted)}
-.rk{display:inline-block;min-width:2.4em;text-align:center;border-radius:6px;padding:0 6px;color:#fff;font-weight:800}
-.rk.r0{background:var(--sell)} .rk.r1{background:#C08A00} .rk.r2{background:var(--buy)} .rk.r3{background:#B3261E}
-.wxpoints li.bad .tag{color:#B3261E}
-.more.out{margin-left:14px;color:var(--muted);font-weight:400}
+.rctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 10px;margin-top:10px}
+.rctl button#play{min-width:46px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:16px;cursor:pointer;color:var(--ink)}
+.rbar{position:relative;padding-bottom:24px;margin-top:14px}
+.rbar input{display:block;width:100%;margin:0;accent-color:var(--navy)}
+.rnow{position:absolute;bottom:0;left:50%;transform:translateX(-50%);border:0;cursor:pointer;font-size:12.5px;padding:4px 8px}
+.rnow::before{content:"";position:absolute;left:50%;top:-7px;width:2px;height:7px;background:var(--navy)}
+.rctl output{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:7.4em;text-align:center;border-radius:10px;padding:5px 8px;background:var(--bg)}
+.rctl output b{display:block;font:800 19px/1.25 var(--head)} .rctl output small{display:block;font-size:12.5px;line-height:1.35}
+.rctl output.fc{color:var(--rain-strong);background:var(--rain-soft)}
+.rctl output.now{background:var(--now);box-shadow:0 0 0 1px var(--now-line)}
+.rleg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;color:var(--muted);margin-top:8px}
+.rleg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.cam{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#28303f;display:flex;align-items:center;justify-content:center}
+.cam button{min-height:46px;padding:0 24px;border-radius:99px;border:0;background:#fff;color:var(--ink);font:800 16px/1 var(--head);cursor:pointer}
+.wxlinks{display:flex;flex-wrap:wrap;gap:8px}
+.wxlinks a{font-size:14px;padding:7px 13px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);text-decoration:none}
+.foot,.note{font-size:13px;color:var(--muted);margin:0}
+.foot{border-top:1px solid var(--line);padding-top:12px} .foot a{color:inherit}
 
-.lpstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,1fr);gap:6px;font-variant-numeric:tabular-nums;padding:11px 0 4px}
-.lpd{position:relative;border:1px solid var(--line);border-radius:10px;padding:8px 4px 10px;text-align:center;background:var(--card)}
+
+.bplan{font:800 17px/1.5 var(--head);margin:0 0 8px}
+.lpstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(100px,1fr);gap:7px;font-variant-numeric:tabular-nums;padding:12px 0 4px}
+.lpd{position:relative;border:1px solid var(--line);border-radius:12px;padding:9px 4px 10px;text-align:center;background:#fff}
 .lpd.run{background:var(--rain-soft);border-color:#C5D7F2}
-.lpd.pick{border:2px solid var(--sell);padding:7px 3px 9px}
-.lpdate{font-size:13px;font-weight:700;white-space:nowrap}
-.lpic{font-size:22px;line-height:1.3}
-.lpsplit{color:#8A5A00;font-weight:700;white-space:nowrap}
-.lphow{margin-top:6px;font-size:12px;color:var(--muted)} .lphow summary{cursor:pointer;padding:6px 0;font-weight:600} .lphow ul{margin:2px 0 0;padding-left:1.2em;line-height:1.6}
-.lptemp{font-size:14px;line-height:1.3;white-space:nowrap} .lptemp b{color:#B8321F} .lptemp span{color:#1F57B5;font-weight:700} .lptemp i{color:var(--muted);font-style:normal;margin:0 2px}
-.lpr{font-size:22px;font-weight:800;line-height:1.2}
-.lpwhy{font-size:11px;color:var(--muted);min-height:2.6em;line-height:1.3;margin-top:2px}
-.lppop,.lpdry{font-size:12px;margin-top:4px;line-height:1.3}
-.lppop small,.lpdry small{color:var(--muted);font-size:11px}
-.lpdry.dry-g{color:var(--sell);font-weight:700} .lpdry.dry-b{color:#9A6A00;font-weight:700}
-.lprel{font-size:11px;color:var(--muted);margin-top:4px}
-.lpfuton{font-size:11px;font-weight:800;color:var(--sell);margin-top:4px}
-.lpbadge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--sell);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:0 8px;white-space:nowrap}
+.lpd.today{background:var(--now-soft);border-color:var(--now-line)}
+.lpd.pick{border:2px solid var(--sell);padding:8px 3px 9px}
+.lpdate{font-size:14px;font-weight:700;white-space:nowrap;line-height:1.5}
+.lpic{font-size:25px;line-height:1.3}
+.lpsplit{color:var(--amber-ink);font-weight:700;white-space:nowrap}
+.lptemp{font-size:15px;line-height:1.35;white-space:nowrap} .lptemp b{color:#ad2f1d} .lptemp span{color:#1F57B5;font-weight:700} .lptemp i{color:var(--muted);font-style:normal;margin:0 2px}
+.lpr{font-size:25px;font-weight:700;line-height:1.25}
+.lpwhy{font-size:12.5px;color:var(--ink);min-height:2.7em;line-height:1.35;margin-top:2px}
+.lppop,.lpdry{font-size:13px;margin-top:5px;line-height:1.35}
+.lppop small,.lpdry small{color:var(--muted);font-size:12.5px}
+.lpdry.dry-g{color:var(--sell-ink);font-weight:700} .lpdry.dry-b{color:var(--amber-ink);font-weight:700}
+.lprel{font-size:12.5px;color:var(--muted);margin-top:4px}
+.lpfuton{font-size:13px;font-weight:700;color:var(--sell-ink);margin-top:4px}
+.lpbadge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#22775b;color:#fff;font:800 13px/1 var(--head);border-radius:99px;padding:4px 10px;white-space:nowrap}
 
-.bwh{font-size:13px;color:var(--muted);font-weight:700;margin:12px 0 2px}
-.bwstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(96px,1fr);gap:6px;font-variant-numeric:tabular-nums;padding:6px 0 4px}
-.bwd{border:1px solid var(--line);border-radius:10px;padding:8px 4px 9px;text-align:center;background:var(--card)}
-.bwd.pick{border:2px solid var(--sell);padding:7px 3px 8px}
-.bwd.off,.bwd.past{background:var(--bg);color:var(--muted)}
-.bwx{font-size:13px;margin-top:10px}
-.bwlegs{display:flex;justify-content:center;gap:6px;margin-top:6px}
-.bwl{display:flex;flex-direction:column;align-items:center;gap:2px}
-.bwl small{font-size:11px;color:var(--muted)}
-.bwp{font-size:12px;font-weight:700;margin-top:5px}
-.bwy{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3}
-.reclink{font-size:13px}
-body.sentaku .reclink{display:none}
+
+.rk{display:inline-block;min-width:2.5em;text-align:center;border-radius:7px;padding:1px 7px;color:#fff;font:800 15px/1.5 var(--head)}
+.rk.r0{--k:#2b7d55} .rk.r1{--k:#8f6900} .rk.r2{--k:#bf5417} .rk.r3{--k:#a11d2b}
+.rk{background:var(--k);border:1.5px solid var(--k)}
+.rk.done{background:#fff;color:var(--k)}
+.bikegrid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:880px){.bikegrid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}}
+.bwh,.bwr{display:grid;grid-template-columns:86px 46px 46px minmax(0,1fr);gap:0 9px;align-items:center}
+.bwh{padding:0 11px;margin:14px 0 6px;font-size:13.5px;font-weight:700} .bwh:first-child{margin-top:0} .bwh h3{margin:0;font-size:17px} .bwh span:nth-child(2),.bwh span:nth-child(3){text-align:center}
+.bw{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bwr{width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 10px;cursor:pointer}
+.bwr .bd b{display:block;font-size:15px;line-height:1.4;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bwr .bst{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.st{font:800 12.5px/1 var(--head);border-radius:6px;padding:4px 7px;white-space:nowrap}
+.st.today{background:var(--navy);color:#fff} .st.off{background:#6c5d86;color:#fff} .st.done{background:#6b7280;color:#fff} .st.next{background:#fff;color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+.bwr .bl{display:grid;justify-items:center;gap:1px} .bwr .bl i{font-style:normal;font-size:18px;line-height:1.2}
+.nb{white-space:nowrap} .ka{word-break:keep-all}
+.bwr .bt b{display:block;font-size:14.5px;line-height:1.4}
+.bwr .bt small{display:block;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.bwr.off{background:#f7f5fa;border-color:#e0dae9}
+.bwr.past{background:var(--bg)} .bwr.past .bd b,.bwr.past .bt b{color:var(--muted)}
+.bwr.today{background:var(--now-soft);border:2px solid var(--now-line);padding:6px 9px}
+.bwr.sel{border-color:var(--c);box-shadow:0 0 0 1.5px var(--c)}
+.bwr:hover{border-color:var(--c)}
+.bleg{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:13px;color:var(--ink);margin:10px 0 0} .bleg .rk{font-size:13px;min-width:0;padding:0 6px;margin-right:4px}
+.bday{border:1.5px solid var(--c);border-radius:14px;padding:12px 14px;scroll-margin-top:12px}
+.bstage{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px} .bstage .up{font-size:13px;color:#2b5ba8;white-space:nowrap}
+@media(min-width:880px){.bstage .up{display:none}}
+.bcare{color:var(--ink)}
+.stage{font:700 13px/1.4 var(--body);color:var(--c);background:var(--s);border-radius:99px;padding:2px 10px}
+table.bk{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+table.bk thead th{font-size:12.5px;color:var(--muted);font-weight:700;text-align:center;padding:2px 2px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.bk td{text-align:center;padding:5px 3px;border-bottom:1px solid var(--line);line-height:1.35}
+table.bk td small{color:var(--muted);font-size:12.5px} table.bk td.wi{font-size:20px}
+table.bk td.wet{background:var(--rain-soft);color:var(--rain-strong);font-weight:700}
+table.bk td.strong{color:var(--buy-ink);font-weight:700}
+table.bk tr.leg th{text-align:left;font-size:15px;padding:12px 0 5px;font-weight:700;border-bottom:1px solid var(--line)}
+table.bk tr.leg th small{font-weight:400;font-size:13px;color:var(--muted)} table.bk tr.leg th small.lw{display:block;margin-top:2px}
+table.bk tr.gone td{color:#7b828e} table.bk tr.gone td:nth-child(2){opacity:.55}
+table.bk tr.cur td{background:var(--now)} table.bk tr.cur .nowtag{display:block;margin:2px auto 0;width:max-content;font-size:12px;padding:3px 7px}
+
+.brief{margin:0}
+.brieftop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.btitle{font:800 clamp(22px,6vw,32px)/1.25 var(--head)}
+body.sentaku #bike,body.sentaku .reclink,body.sentaku .jump a[href="#bike"]{display:none}
+
+
+@media(max-width:600px){
+  :root{--cp:14px}
+  .wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .band{padding:calc(10px + env(safe-area-inset-top,0px)) 0 12px}
+  .top{margin-bottom:9px}
+  .clock{font-size:14px;gap:6px} .clock b{font-size:20px} .clock .nowtag{display:none}
+  main.wrap{padding-top:12px;gap:12px} .wx,.grid,.now2{gap:12px}
+  .card h2{font-size:17.5px;padding-top:8px;padding-bottom:8px;margin-bottom:12px}
+  .card h2 i{width:27px;height:27px;border-radius:8px} .card h2 i svg{width:18px;height:18px}
+  .card h2 .pill{font-size:12.5px;padding:2px 9px}
+}
+@media(max-width:385px){.pill .w{display:none} .jump a{flex-basis:auto} .wxnow{gap:0 8px} .wxnow .ni{font-size:38px} .bwh,.bwr{grid-template-columns:80px 42px 42px minmax(0,1fr);gap:0 7px}}
 
 </style>
 </head>
 <body>
-<div class="wrap">
-  <section class="brief" aria-label="一宮の天気（雨・洗濯・自転車）">
-    <div class="brieftop"><h1 class="btitle" style="margin:0">一宮の天気</h1><span class="pill" id="wxStat">読み込み中…</span></div>
-    <p class="hero2" id="wxHero">読み込み中…</p>
-    <ul class="wxpoints" id="wxPoints"></ul>
-    <a class="more" href="#wx">1時間ごと・雨雲・駅前カメラ ↓</a>
-  </section>
+<div class="band"><div class="wrap">
+  <header class="top">
+    <h1>一宮の天気</h1>
+    <p class="clock"><span class="nowtag">いま</span><span id="ckD"></span><b id="ckT"></b></p>
+  </header>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-wx" viewBox="0 0 24 24"><path class="ln" d="M9 2.8v1.5M3.9 4.9l1 1M1.8 10h1.5M14.1 4.9l-1 1M5.4 12.2A4 4 0 1 1 12.6 9"/><path class="ln" d="M9.3 20.5h8a3.9 3.9 0 0 0 .5-7.8 5.2 5.2 0 0 0-10-.1 4 4 0 0 0 1.5 7.9z"/></symbol>
+      <symbol id="i-wash" viewBox="0 0 24 24"><path class="ln" d="M8.7 3.8L2.8 7l2 4.2 2.4-1.1v10.1h9.6V10.1l2.4 1.1 2-4.2-5.9-3.2a3.4 3.4 0 0 1-6.6 0z"/></symbol>
+      <symbol id="i-hour" viewBox="0 0 24 24"><circle class="ln" cx="12" cy="12" r="8.8"/><path class="ln" d="M12 7v5.3l3.6 2.2"/></symbol>
+      <symbol id="i-bike" viewBox="0 0 24 24"><circle class="ln" cx="5.7" cy="15.8" r="3.9"/><circle class="ln" cx="18.3" cy="15.8" r="3.9"/><path class="ln" d="M5.7 15.8l3.4-7h6l3.2 7M9.1 8.8l2.9 7H5.7M12 15.8l3.1-7-.7-3h2.8M7.2 6h3.2"/></symbol>
+      <symbol id="i-rain" viewBox="0 0 24 24"><path class="ln" d="M7.2 15a4.1 4.1 0 0 1-.2-8.2 5.6 5.6 0 0 1 10.7 1.4 3.4 3.4 0 0 1-.4 6.8z"/><path class="ln" d="M8.6 18.3l-1.2 2.9M12.8 18.3l-1.2 2.9M17 18.3l-1.2 2.9"/></symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24"><rect class="ln" x="2.4" y="6.2" width="13.2" height="11.6" rx="2.6"/><path class="ln" d="M15.6 10.6l6-3.2v9.2l-6-3.2z"/></symbol>
+      <symbol id="i-wind" viewBox="0 0 24 24"><path class="ln" d="M2.8 9h11.4a2.8 2.8 0 1 0-2.7-3.6M2.8 13h16a2.6 2.6 0 1 1-2.5 3.3M2.8 17h7.4a2.2 2.2 0 1 1-2.1 2.8"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle class="ln" cx="12" cy="12" r="8.8"/><path class="ln" d="M9.5 9.7a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.6M12 16.6h.01"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path class="ln" d="M13.2 2.6L4.8 13.6h6.4l-.9 7.8 8.9-11.6h-6.6z"/></symbol>
+      <symbol id="i-bars" viewBox="0 0 24 24"><path class="ln" d="M3.5 20.5h17M7 17v-5.5M12 17V5M17 17v-8.5"/></symbol>
+    </svg>
+    <section class="card c-blue" aria-label="一宮の天気（雨・洗濯・自転車）">
+      <h2><i><svg><use href="#i-wx"/></svg></i>いまの天気<small>一宮</small><span class="pill" id="wxStat">読み込み中…</span></h2>
+      <div class="nowbox wxnow wait" id="wxNow">読み込み中…</div>
+      <p class="hero2" id="wxHero"></p>
+      <ul class="wxpoints" id="wxPoints"></ul>
+      <nav class="jump" aria-label="くわしく見る">
+        <a class="c-teal" href="#lplan"><svg><use href="#i-wash"/></svg>洗濯</a>
+        <a class="c-navy" href="#hourly"><svg><use href="#i-hour"/></svg>1時間ごと</a>
+        <a class="c-coral" href="#bike"><svg><use href="#i-bike"/></svg>自転車</a>
+        <a class="c-blue" href="#radar"><svg><use href="#i-rain"/></svg>雨雲</a>
+        <a class="c-slate" href="#camera"><svg><use href="#i-cam"/></svg>カメラ</a>
+      </nav>
+    </section>
+</div></div>
+<main class="wrap">
+  <div class="wx" id="wx">
+    <section class="card c-teal" id="lplan" aria-label="この先の洗濯" hidden></section>
 
-
-  <section class="wx" id="wx" aria-label="一宮の天気（くわしく）">
-    <div class="wxtop"><h2>一宮の天気（くわしく）</h2></div>
-
-    <section class="card wxcard" id="lplan" aria-label="この先の洗濯"></section>
-
-    <section class="card wxcard" aria-label="1時間ごとの予報">
-      <h2>1時間ごと（左右にずらすと48時間先まで）</h2>
+    <section class="card c-navy" id="hourly" aria-label="1時間ごとの予報">
+      <h2><i><svg><use href="#i-hour"/></svg></i>1時間ごと<small>左右にずらすと48時間先まで</small></h2>
       <div class="hscroll"><table class="hr" id="hr"></table></div>
       <div class="jma" id="jma"></div>
     </section>
 
-    <section class="card wxcard" id="bike" aria-label="自転車通勤"></section>
+    <section class="card c-coral" id="bike" aria-label="自転車通勤" hidden></section>
 
     <div class="grid">
-      <section class="card" aria-label="雨雲レーダー">
+      <section class="card c-blue" id="radar" aria-label="雨雲レーダー">
+        <h2><i><svg><use href="#i-rain"/></svg></i>雨雲レーダー</h2>
         <div class="seg" role="tablist">
           <button type="button" class="on" id="segJma">雨雲（気象庁）</button><button type="button" id="segWindy">Windy</button>
         </div>
         <div class="map" id="map"></div>
         <div class="rctl" id="rctl">
           <button type="button" id="play" aria-label="再生">▶</button>
-          <input type="range" id="rng" min="0" max="0" value="0" aria-label="時刻">
+          <div class="rbar"><input type="range" id="rng" min="0" max="0" value="0" aria-label="時刻"><button type="button" class="nowtag rnow" id="rnow" aria-label="いまに戻す">いま</button></div>
           <output id="rtime">–</output>
         </div>
         <div class="rleg" id="rleg">
           <span style="--c:#A0D2FF">1〜</span><span style="--c:#218CFF">5〜</span><span style="--c:#0041FF">10〜</span><span style="--c:#FAF500">20〜</span><span style="--c:#FF9900">30〜</span><span style="--c:#FF2800">50〜</span><span style="--c:#B40068">80〜 mm/時</span>
         </div>
-        <p class="small" id="rnote">5分ごとの実況（1時間前から）と、1時間先までの予測。● が一宮駅のあたり。</p>
+        <p class="small" id="rnote">5分ごとの実況（1時間前から）と、1時間先までの予測。○ が一宮駅のあたり。</p>
       </section>
 
-      <section class="card" aria-label="ライブカメラ">
-        <h2>一宮駅東口 銀座通り（ライブカメラ）</h2>
+      <section class="card c-slate" id="camera" aria-label="ライブカメラ">
+        <h2><i><svg><use href="#i-cam"/></svg></i>駅前のライブカメラ<small>一宮駅東口 銀座通り</small></h2>
         <div class="cam" id="cam"><button type="button" id="camBtn">映す</button></div>
-        <p class="small">映像：ICC（livecam.icc-media.co.jp）のライブカメラ。動画なので外ではモバイルの通信量を使います（1分で約4MB、画面を離れると止まります）。路面の濡れ・傘をさしている人・空の暗さで、いま降っているかを確かめる用。</p>
+        <p class="small">路面の濡れ・傘をさしている人・空の暗さで、いま降っているかを確かめる用。動画なので外ではモバイルの通信量を使います（1分で約4MB、画面を離れると止まります）。映像：ICC（livecam.icc-media.co.jp）</p>
       </section>
     </div>
 
-    <div class="wxlinks">
-      <a href="https://weathernews.jp/onebox/tenki/aichi/23203/" target="_blank" rel="noopener">ウェザーニュース（一宮・1時間）↗</a>
-      <a href="https://www.windy.com/35.303/136.799?radar,35.303,136.799,10" target="_blank" rel="noopener">Windy ↗</a>
-      <a class="reclink" href="https://pixidixi0608.github.io/wx/kiroku.html" target="_blank" rel="noopener">予報の当たり具合（記録）↗</a>
-      <a href="https://www.jma.go.jp/bosai/nowc/#zoom:10/lat:35.303/lon:136.799/colordepth:normal/elements:hrpns" target="_blank" rel="noopener">気象庁ナウキャスト ↗</a>
-    </div>
-    <p class="small">天気：気象庁の予報（Open-Meteo経由）と気象庁の降水確率・雨雲。洗濯の ○△× は日中7〜16時、×＝雨か降水確率50%以上、△＝降水確率30%以上か風7m/s以上（湿度は乾きやすさの目安として数字だけ）。自転車は平日の行き6〜7時・帰り16〜20時を1時間ずつ見ています（境目の数字は使いながら直します）。</p>
-  </section>
-
-
+    <section class="card c-slate" aria-label="ほかの天気・見方">
+      <h2><i><svg><use href="#i-help"/></svg></i>ほかの天気・見方</h2>
+      <div class="wxlinks">
+        <a class="reclink" href="https://pixidixi0608.github.io/wx/kiroku.html" target="_blank" rel="noopener">予報の当たり具合（記録）↗</a>
+        <a href="https://weathernews.jp/onebox/tenki/aichi/23203/" target="_blank" rel="noopener">ウェザーニュース（一宮・1時間）↗</a>
+        <a href="https://www.windy.com/35.303/136.799?radar,35.303,136.799,10" target="_blank" rel="noopener">Windy ↗</a>
+        <a href="https://www.jma.go.jp/bosai/nowc/#zoom:10/lat:35.303/lon:136.799/colordepth:normal/elements:hrpns" target="_blank" rel="noopener">気象庁ナウキャスト ↗</a>
+      </div>
+      <p class="small">天気：気象庁の予報（Open-Meteo経由）と気象庁の降水確率・雨雲。「いまの天気」は気象庁アメダスの実測（気温・風・湿度＝愛西、雨＝一宮）。洗濯の ○△× は日中7〜16時、×＝雨か降水確率50%以上、△＝降水確率30%以上か風7m/s以上（湿度は乾きやすさの目安として数字だけ）。自転車は行き6〜7時・帰り16〜20時を1時間ずつ、休みの日も同じ時間で見ています（境目の数字は使いながら直します）。</p>
+    </section>
+  </div>
   <p class="foot">一宮駅のあたりの予報です。データ：気象庁（Open-Meteo経由を含む）・Windy・ICCライブカメラ・国土地理院の地図。判定はめやすです。／<a href="sentaku.html">洗濯だけの画面</a>／<a href="kiroku.html">予報の当たり具合</a></p>
-</div>
+</main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 const WXC = (() => {
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const deg = v => { const r = Math.round(v); return `${r < 0 ? '−' : ''}${Math.abs(r)}°`; };
   const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
   const DIRS = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
   const dirName = d => DIRS[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
@@ -241,11 +360,15 @@ const WXC = (() => {
       if (h.ws == null) h.ws = 0;
       if (h.wd == null) h.wd = 0;
       h.night = (h.sw ?? 0) < 1 && (h.hour < 7 || h.hour > 16);
+      const w2 = pi >= 0 && p.hourly.weather_code ? p.hourly.weather_code[pi] : null;
+      h.wcDry = w2 != null && w2 < 51 ? w2 : 3;
+      if (h.wc >= 51 && h.wc <= 57 && (h.mm ?? 0) < 0.1) h.wc = h.wcDry;
       h.lau = laundry(h);
       all.push(h);
     }
     return all;
   }
+  const mark = h => (h.wc >= 51 && h.wc <= 57 && (h.mm ?? 0) < 0.3 && (h.pop ?? 0) < 30 ? h.wcDry : h.wc);
   function apparent(t, rh, ws) {
     if (t == null || rh == null || ws == null) return null;
     const e = rh / 100 * 6.105 * Math.exp(17.27 * t / (237.7 + t));
@@ -295,7 +418,8 @@ const WXC = (() => {
     const futon = r === 'o' && dry === 'よく乾く' && pop <= 20 && wsMax < 5;
     const tps = all.filter(h => h.date === ds).map(h => h.temp).filter(v => v != null);
     const tmax = tps.length ? Math.round(Math.max(...tps)) : null, tmin = tps.length ? Math.round(Math.min(...tps)) : null;
-    return { ds, tmax, tmin, r, why, split, pop, jpop: w.pop ?? null, rel: w.rel || '', dry, rh: rh == null ? null : Math.round(rh), wc: mid.wc, futon };
+    const wet = r === 'x' ? xs.reduce((a, h) => ((h.mm ?? 0) > (a.mm ?? 0) ? h : a)) : null;
+    return { ds, tmax, tmin, r, why, split, pop, jpop: w.pop ?? null, rel: w.rel || '', dry, rh: rh == null ? null : Math.round(rh), wc: wet && wet.wc >= 51 ? wet.wc : mark(mid), futon };
   }
 
   const HEAD = { go: 145, back: 325 };
@@ -309,18 +433,18 @@ const WXC = (() => {
     return c > 0.5 ? '向かい' : c < -0.5 ? '追い' : '横';
   }
   function judgeLeg(all, hs, dir, name) {
-    let r = 0; const why = [];
-    const up = (lv, msg) => { if (lv > r) r = lv; if (lv > 0 && !why.includes(msg)) why.push(msg); };
+    let r = 0, key = ''; const why = [];
+    const up = (lv, msg) => { if (lv > r) { r = lv; key = msg; } if (lv > 0 && !why.includes(msg)) why.push(msg); };
     for (const h of hs) {
       const hw = headwind(h, dir), at = h.at ?? h.temp, pop = h.pop ?? 0, g = h.gust ?? 0;
       if ((h.mm ?? 0) >= 1) up(3, `${h.hour}時 雨${h.mm.toFixed(1)}mm`);
-      else if (isRain(h) || pop >= 50) up(2, `${h.hour}時 雨（${pop}%）`);
+      else if (isRain(h) || pop >= 50) up(2, `${h.hour}時 雨${(h.mm ?? 0) >= 0.1 ? h.mm.toFixed(1) + 'mm' : ''}（${pop}%）`);
       else if (pop >= 30) up(1, `${h.hour}時 降水確率${pop}%`);
       if (h.ws >= 10 || g >= 18) up(3, `${h.hour}時 強風${h.ws.toFixed(0)}m/s`);
       else if (h.ws >= 7 || hw >= 5 || g >= 15) up(2, `${h.hour}時 ${hw >= 3 ? '向かい風' : '風'}${h.ws.toFixed(0)}m/s${g >= 12 ? `（突風${g.toFixed(0)}）` : ''}`);
       else if (h.ws >= 4 || hw >= 3 || g >= 12) up(1, `${h.hour}時 ${hw >= 3 ? '向かい風' : '風'}${h.ws.toFixed(0)}m/s${g >= 12 ? `（突風${g.toFixed(0)}）` : ''}`);
-      if (at != null && at <= 0) up(2, `体感${Math.round(at)}°`);
-      else if (at != null && at <= 3) up(1, `体感${Math.round(at)}°で冷える`);
+      if (at != null && at <= 0) up(2, `体感${deg(at)}`);
+      else if (at != null && at <= 3) up(1, `体感${deg(at)}で冷える`);
       if (h.mm2 != null) {
         const m2 = h.mm2;
         if ((m2 >= 0.3 && (h.mm ?? 0) < 0.1) || ((h.mm ?? 0) >= 0.3 && m2 < 0.1)) up(1, `${h.hour}時 予報が割れている`);
@@ -336,7 +460,7 @@ const WXC = (() => {
       const d = Math.abs(((strong[strong.length - 1].wd - strong[0].wd) % 360 + 540) % 360 - 180);
       if (d >= 90) up(1, '風向きが急に変わる');
     }
-    return { r, why, after: after ? `${after.hour}時ごろから雨（帰った後）` : '' };
+    return { r, key, why, after: after ? `${after.hour}時ごろから雨（帰った後）` : '' };
   }
   function frontPattern(all, ds) {
     const d = all.filter(h => h.date === ds || (h.date < ds && h.hour >= 18));
@@ -363,7 +487,7 @@ const WXC = (() => {
     const legs = [['行き', pick(6, 7), HEAD.go], ['帰り', pick(16, 20), HEAD.back]].filter(([, hs]) => hs.length);
     if (!legs.length) return null;
     const res = legs.map(([nm, hs, dir]) => ({ nm, hs, dir, ...judgeLeg(all, hs, dir, nm) }));
-    if (frontPattern(all, ds)) res.forEach(x => { if (x.nm === '帰り' && x.r < 2) { x.r = 2; x.why.push('南風→雨→北西の強風の崩れ方'); } });
+    if (frontPattern(all, ds)) res.forEach(x => { if (x.nm === '帰り' && x.r < 2) { x.r = 2; x.key = '南風→雨→北西の強風の崩れ方'; x.why.push(x.key); } });
     const go = res.find(x => x.nm === '行き'), back = res.find(x => x.nm === '帰り');
     const [plan, short] = dayPlan(go, back, res);
     return { ds, res, go, back, plan, short };
@@ -376,15 +500,20 @@ const WXC = (() => {
     return (yasumi && yasumi.days && yasumi.days[ds]) || '';
   }
 
-  return { pad, ymd, avg, dirName, dir8, WD, icon, buildHours, apparent, laundry, LAU, jmaWeek, dayRating,
+  return { pad, ymd, avg, deg, dirName, dir8, WD, icon, mark, buildHours, apparent, laundry, LAU, jmaWeek, dayRating,
     HEAD, RANK, RANK_TXT, RANK_CLS, isRain, headwind, windRel, judgeLeg, frontPattern, dayPlan, judgeDay, YASUMI_URL, offDay };
 })();
 
 {
   const LAT = 35.303, LON = 136.799;
   const $ = id => document.getElementById(id);
-  const { pad, ymd, dirName, dir8, WD, icon, buildHours, LAU, jmaWeek, dayRating, RANK, RANK_TXT, RANK_CLS, isRain, windRel, judgeDay, YASUMI_URL, offDay } = WXC;
+  const { pad, ymd, deg, dirName, dir8, WD, icon, mark, buildHours, apparent, LAU, jmaWeek, dayRating, RANK, RANK_TXT, RANK_CLS, isRain, windRel, judgeDay, YASUMI_URL, offDay } = WXC;
   let yasumi = null;
+  const ic = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const h2 = (n, t, sub) => `<h2><i>${ic(n)}</i>${t}${sub ? `<small>${sub}</small>` : ''}</h2>`;
+  const NOWTAG = t => `<span class="nowtag">${t}</span>`;
+  const qnow = new URLSearchParams(location.search).get('now');
+  const nowAt = () => qnow ? new Date(qnow) : new Date();
 
   async function j(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 
@@ -396,27 +525,51 @@ const WXC = (() => {
   }
 
   async function loadWx() {
-    const base = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FTokyo&forecast_days=8&wind_speed_unit=ms`;
-    const [m, p, jma, cap, ys] = await Promise.all([
+    const base = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FTokyo&past_days=6&forecast_days=8&wind_speed_unit=ms`;
+    const [m, p, jma, cap, ys, obs] = await Promise.all([
       j(base + '&models=jma_seamless&daily=sunset&hourly=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,shortwave_radiation,apparent_temperature,pressure_msl'),
-      j(base + '&hourly=precipitation_probability,precipitation,wind_gusts_10m,shortwave_radiation').catch(() => null),
+      j(base + '&hourly=precipitation_probability,precipitation,weather_code,wind_gusts_10m,shortwave_radiation').catch(() => null),
       j('https://www.jma.go.jp/bosai/forecast/data/forecast/230000.json').catch(() => null),
       getCapacity(),
       yasumi ? Promise.resolve(yasumi) : j(YASUMI_URL).catch(() => null),
+      qnow ? null : getObs().catch(() => null),
     ]);
     if (ys) yasumi = ys;
-    const qn = new URLSearchParams(location.search).get('now');
-    const now = qn ? new Date(qn) : new Date();
-    const key = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
+    const now = nowAt();
+    const key = `${ymd(now)}T${pad(now.getHours())}:00`;
     const all = buildHours(m, p);
-    let i0 = all.findIndex(h => h.t === key); if (i0 < 0) i0 = 0;
+    let i0 = all.findIndex(h => h.t === key); if (i0 < 0) i0 = Math.max(0, all.findIndex(h => h.date === ymd(new Date())));
     const hrs = all.slice(i0, i0 + 48);
+    renderNow(hrs[0], obs);
     renderTable(hrs, cap);
     const sunset = {};
     (m.daily?.time || []).forEach((d, i) => { sunset[d] = m.daily.sunset[i]; });
     renderSummary(hrs, jma, now, all, sunset);
     $('wxStat').className = 'pill live';
-    $('wxStat').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())} 取得・5分ごと`;
+    $('wxStat').innerHTML = `${pad(now.getHours())}:${pad(now.getMinutes())} 取得<span class="w">・5分ごと</span>`;
+  }
+
+  async function getObs() {
+    const r = await fetch('https://www.jma.go.jp/bosai/amedas/data/latest_time.txt', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const s = (await r.text()).trim(), d = s.slice(0, 10).replace(/-/g, ''), hh = s.slice(11, 13);
+    const file = id => j(`https://www.jma.go.jp/bosai/amedas/data/point/${id}/${d}_${pad(Math.floor(hh / 3) * 3)}.json`);
+    const [a, b] = await Promise.all([file('51031'), file('51011').catch(() => ({}))]);
+    const k = Object.keys(a).sort().pop(), A = a[k] || {}, B = b[k] || {}, v = (o, n) => (o[n] ? o[n][0] : null);
+    if (v(A, 'temp') == null) throw new Error('no temp');
+    return { at: `${Number(k.slice(8, 10))}:${k.slice(10, 12)}`, temp: v(A, 'temp'), rh: v(A, 'humidity'), ws: v(A, 'wind'), wd: v(A, 'windDirection'), r10: v(B, 'precipitation10m'), r1: v(B, 'precipitation1h') };
+  }
+  function renderNow(h, o) {
+    const [em, nm] = o && o.r10 > 0 ? ['🌧️', '雨'] : icon(h.wc, h.night);
+    const t = o ? o.temp : h.temp, ws = o && o.ws != null ? o.ws : h.ws, rh = o && o.rh != null ? o.rh : h.rh;
+    const at = o ? apparent(t, rh, ws) : h.at;
+    const dir = o && o.wd != null ? (o.wd === 0 ? '' : dirName(o.wd * 22.5)) : dirName(h.wd);
+    const rain = o && o.r1 != null ? (o.r10 > 0 ? `降っている（1時間${o.r1}mm）` : o.r1 > 0 ? `止んでいる（1時間${o.r1}mm）` : 'なし') : (h.mm ?? 0) >= 0.1 ? `${h.mm.toFixed(1)}mm` : 'なし';
+    const [i, f] = t.toFixed(1).replace('-', '−').split('.');
+    const el = $('wxNow'); el.className = 'nowbox wxnow';
+    el.innerHTML = `<span class="ni" role="img" aria-label="${nm}">${em}</span><span class="nt">${i}<small>.${f}°</small>${at == null ? '' : `<span class="na">体感 <b>${deg(at)}</b></span>`}</span>`
+      + `<span class="nd"><span>風<b>${dir}${ws < 0.3 ? 'ほぼなし' : ` ${ws.toFixed(1)}m/s`}</b></span><span>雨<b>${rain}</b></span><span>湿度<b>${rh == null ? '–' : rh}%</b></span></span>`
+      + `<span class="ns">${o ? `${o.at}の実測（雨は一宮、ほかは愛西）。マークは予報` : `${h.hour}時の予報`}</span>`;
   }
 
   function renderTable(hrs, cap) {
@@ -425,9 +578,9 @@ const WXC = (() => {
       const cls = [k === 0 ? 'now' : '', h.hour === 0 && k > 0 ? 'day' : ''].join(' ').trim();
       const c = cls ? ` class="${cls}"` : '';
       const [em, nm] = icon(h.wc, h.night);
-      r.t += `<td${c}>${k === 0 ? 'いま' : h.hour === 0 ? `${h.day}日` : h.hour + '時'}</td>`;
+      r.t += `<td${c}>${k === 0 ? `${NOWTAG('いま')}<small>${h.hour}時</small>` : h.hour === 0 ? `<small>${h.day}日</small>0時` : h.hour + '時'}</td>`;
       r.ic += `<td${c} title="${nm}">${em}</td>`;
-      r.tp += `<td${c}>${Math.round(h.temp)}°</td>`;
+      r.tp += `<td${c}>${deg(h.temp)}</td>`;
       const pp = h.pop ?? 0;
       r.pop += `<td${c}><div class="pbar" style="height:${Math.max(2, pp * 0.36)}px;opacity:${0.25 + pp / 133}"></div><div class="pnum${pp >= 50 ? ' hi' : ''}">${h.pop == null ? '–' : pp}</div></td>`;
       const wet = (h.mm ?? 0) >= 0.1;
@@ -449,7 +602,9 @@ const WXC = (() => {
     const t = Math.min(16, Math.floor(Number(s.slice(11, 13)) + Number(s.slice(14, 16)) / 60 - 1.5));
     return `取り込みは${t}時ごろまでに（日の入り${s.slice(11, 16)}、日が傾くと湿り戻る）`;
   }
+  const TAGIC = { '洗濯': 'wash', '洗濯の計画': 'wash', '自転車': 'bike', '風': 'wind', '気象庁': 'wx' };
   function renderSummary(hrs, jma, now, all, sunset) {
+    const label = h => h.date === ymd(now) ? `${h.hour}時` : `明日${h.hour}時`;
     const pts = [];
     const next24 = hrs.slice(0, 24);
     const ri = next24.findIndex(h => (h.mm ?? 0) >= 0.3 || (h.pop ?? 0) >= 50);
@@ -496,14 +651,15 @@ const WXC = (() => {
           const d = new Date(t), e = new Date(d.getTime() + 6 * 3600e3);
           if (e <= now) return null;
           const lab = `${d.getDate() !== now.getDate() ? d.getDate() + '日' : ''}${d.getHours()}〜${e.getHours() || 24}時`;
-          return { lab, v: Number(a.pops[i]) };
+          return { lab, v: Number(a.pops[i]), cur: d <= now };
         }).filter(Boolean);
-        $('jma').innerHTML = `<b>気象庁の降水確率</b>（愛知県西部・6時間ごと）<div class="jmarow">${cells.map(c => `<span class="${c.v >= 50 ? 'hi' : ''}">${c.lab} ${c.v}%</span>`).join('')}</div>`;
-        const wx0 = jma[0].timeSeries[0].areas.find(x => x.area.name.includes('西部'));
-        if (wx0) pts.push(['rain', '気象庁', `${wx0.weathers[0].replace(/　/g, ' ')}`]);
+        $('jma').innerHTML = `<b>気象庁の降水確率</b>（愛知県西部・6時間ごと）<div class="jmarow">${cells.map(c => `<span class="${[c.v >= 50 ? 'hi' : '', c.cur ? 'cur' : ''].join(' ').trim()}">${c.cur ? NOWTAG('いま') : ''}${c.lab} ${c.v}%</span>`).join('')}</div>`;
+        const t0 = jma[0].timeSeries[0], wx0 = t0.areas.find(x => x.area.name.includes('西部'));
+        const txt = wx0 ? t0.timeDefines.map((t, i) => [t.slice(0, 10), wx0.weathers[i]]).filter(([d, w]) => d >= todayStr && w).slice(0, 2).map(([d, w]) => `${dayName(d, todayStr)}は<b class="ka">${w.replace(/　/g, ' ')}</b>`) : [];
+        if (txt.length) pts.push(['rain', '気象庁', txt.join('、')]);
       } catch {}
     }
-    $('wxPoints').innerHTML = pts.map(([c, t, s, sub]) => `<li class="${c}"><span class="tag">${t}</span>${s}${sub ? `<span class="sub">${sub}</span>` : ''}</li>`).join('');
+    $('wxPoints').innerHTML = pts.map(([c, t, s, sub, also]) => `<li class="${c}"><span class="tag">${ic(TAGIC[t])}${t}</span>${s}${sub ? `<span class="sub">${sub}</span>` : ''}${also ? `<span class="also">${also}</span>` : ''}</li>`).join('');
   }
   function dayName(ds, todayStr, long) {
     const d = new Date(ds + 'T12:00'), t = new Date(todayStr + 'T12:00');
@@ -516,6 +672,7 @@ const WXC = (() => {
     const wk = jmaWeek(jma), todayStr = ymd(now);
     const dates = [...new Set(all.map(h => h.date))].filter(d => d > todayStr || (d === todayStr && now.getHours() < 12)).slice(0, 7);
     const days = dates.map(d => dayRating(all, d, wk)).filter(Boolean);
+    $('lplan').hidden = days.length < 3;
     if (days.length < 3) { $('lplan').innerHTML = ''; return null; }
     const nm = (d, long) => dayName(d.ds, todayStr, long);
     let s = -1, e = -1;
@@ -552,15 +709,15 @@ const WXC = (() => {
     const run = new Set(s >= 0 ? days.slice(s, e + 1).map(d => d.ds) : []);
     const fu = days.filter(d => d.futon);
     const futon = fu.length ? `布団を干すなら${fu.map(d => nm(d)).join('・')}` : '';
-    renderPlan(days, pick, run, msg, [far, futon].filter(Boolean).join('　'), nm);
+    renderPlan(days, pick, run, msg, [far, futon].filter(Boolean).join('　'), nm, todayStr);
     return [cls, '洗濯の計画', msg, [far, futon].filter(Boolean).join('　')];
   }
-  function renderPlan(days, pick, run, msg, far, nm) {
+  function renderPlan(days, pick, run, msg, far, nm, todayStr) {
     const DRYC = { 'よく乾く': 'dry-g', 'ふつう': 'dry-n', '乾きにくい': 'dry-b', '': '' };
     const cells = days.map(d => {
-      const [em, wn] = icon(d.wc, false);
-      return `<div class="lpd${run.has(d.ds) ? ' run' : ''}${d === pick ? ' pick' : ''}">`
-        + `<div class="lpdate">${nm(d)}</div><div class="lpic" title="${wn}">${em}</div>${d.tmax != null ? `<div class="lptemp" aria-label="最高${d.tmax}度、最低${d.tmin}度"><b>${d.tmax}°</b><i>/</i><span>${d.tmin}°</span></div>` : ''}<div class="lpr">${LAU[d.r]}</div>`
+      const [em, wn] = icon(d.wc, false), today = d.ds === todayStr;
+      return `<div class="lpd${run.has(d.ds) ? ' run' : ''}${today ? ' today' : ''}${d === pick ? ' pick' : ''}">`
+        + `<div class="lpdate">${today ? NOWTAG('今日') : nm(d)}</div><div class="lpic" title="${wn}">${em}</div>${d.tmax != null ? `<div class="lptemp" aria-label="最高${d.tmax}度、最低${d.tmin}度"><b>${deg(d.tmax)}</b><i>/</i><span>${deg(d.tmin)}</span></div>` : ''}<div class="lpr">${LAU[d.r]}</div>`
         + `<div class="lpwhy">${d.why.join('・') || (d.split ? '' : '&nbsp;')}${d.split ? `${d.why.length ? '<br>' : ''}<b class="lpsplit">予報が割れる</b>` : ''}</div>`
         + `<div class="lppop">降水${d.pop}%${d.jpop != null ? `<br><small>気象庁${d.jpop}%</small>` : ''}</div>`
         + `<div class="lpdry ${DRYC[d.dry]}">${d.dry || '—'}${d.dry ? `<br><small>湿度${d.rh}%</small>` : ''}</div>`
@@ -570,10 +727,10 @@ const WXC = (() => {
         + '</div>';
     }).join('');
     const howOpen = !!$('lplan').querySelector('details[open]');
-    $('lplan').innerHTML = `<h2>この先の洗濯（日中9〜15時・7日分）</h2>
+    $('lplan').innerHTML = `${h2('wash', 'この先の洗濯', '日中9〜15時・7日分')}
       <p class="bplan">${msg}</p>${far ? `<p class="small" style="margin:-4px 0 8px">${far}</p>` : ''}
       <div class="hscroll"><div class="lpstrip">${cells}</div></div>
-      <details class="lphow"${howOpen ? ' open' : ''}><summary>見方</summary><ul>
+      <details class="how"${howOpen ? ' open' : ''}><summary>見方</summary><ul>
         <li><b>気温</b>：1日の最高（赤）／最低（青）</li>
         <li><b>○△×</b>（日中9〜15時）：×＝雨が3時間以上、△＝雨が少し・降水確率30%以上・風7m/s以上・気象庁の週間予報で50%以上、○＝それ以外</li>
         <li><b>予報が割れる</b>：見ている予報どうしで、雨が降る・降らないが食い違う日。変わりやすいので直前に見直す</li>
@@ -584,82 +741,139 @@ const WXC = (() => {
       </ul></details>`;
   }
 
-  function commute(all, now, jma) {
-    const work = d => !offDay(ymd(d), yasumi);
-    const d = new Date(now);
-    if (!(work(d) && now.getHours() < 18)) { let n = 0; do { d.setDate(d.getDate() + 1); } while (!work(d) && ++n < 21); }
-    const ds = ymd(d);
-    const nowKey = `${ymd(now)}T${pad(now.getHours())}:00`;
-    const today = ds === ymd(now);
-    const J = judgeDay(all, ds, nowKey);
-    if (!J) { $('bike').innerHTML = ''; return null; }
-    const { res, plan } = J;
-    const worst = Math.max(...res.map(x => x.r));
-    const cold = Math.min(...res.flatMap(x => x.hs.map(h => h.at ?? h.temp)));
-    const bring = [res.some(x => x.hs.some(h => (h.pop ?? 0) >= 30 || isRain(h))) ? '雨具' : '', cold <= 5 ? '手袋・耳あて' : ''].filter(Boolean);
-    const when = today ? '今日' : `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`;
-    const stage = today && now.getHours() < 7 ? '当日朝の判断' : today ? '今日の帰り' : '前日の目安・朝にレーダーで見直す';
-    const legTxt = res.map(x => `${x.nm} ${RANK[x.r]}`).join('・');
-    const reasons = res.flatMap(x => x.why.slice(0, 2).map(w => `${x.nm}：${w}`)).concat(res.map(x => x.after).filter(Boolean)).slice(0, 3);
-    renderBike(res, when, stage, plan, weekStrip(all, now, jma, ds));
-    return [RANK_CLS[worst], '自転車', `${when}（${legTxt}）<b>${plan}</b>`,
-      [reasons.join('／'), cold <= 5 ? `体感${Math.round(cold)}°` : '', bring.length ? '持ち物：' + bring.join('・') : ''].filter(Boolean).join('　')];
+  let bikeSel = null, bikeDays = [];
+  const noon = ds => new Date(ds + 'T12:00');
+  const addDays = (ds, n) => { const d = noon(ds); d.setDate(d.getDate() + n); return ymd(d); };
+  const dd = ds => `${noon(ds).getDate()}日（${WD[noon(ds).getDay()]}）`;
+  const md = ds => `${noon(ds).getMonth() + 1}/${noon(ds).getDate()}（${WD[noon(ds).getDay()]}）`;
+  const RANK_S = ['完全自転車', '条件付き', '駅まで＋電車', '避ける'];
+  const rk = (r, done) => `<span class="rk r${r}${done ? ' done' : ''}">${RANK[r]}</span>`;
+  const since = (all, ds) => { const i = all.findIndex(h => h.date >= ds); return i < 0 ? [] : all.slice(i); };
+
+  function bikeDay(all, ds, now, wk, nextDs) {
+    const todayStr = ymd(now), hr = now.getHours(), nowKey = `${todayStr}T${pad(hr)}:00`;
+    const today = ds === todayStr, past = ds < todayStr || (today && hr > 20);
+    const part = since(all, ds < todayStr ? ds : todayStr);
+    const J = judgeDay(part, ds, null);
+    if (!J || !J.go || !J.back) return null;
+    const R = today && !past ? judgeDay(part, ds, nowKey) : null;
+    const legs = [['go', past || (today && hr > 7)], ['back', past]].map(([k, done]) => {
+      const full = J[k], x = (R && R[k]) || full, h = full.hs.find(isRain) || full.hs[Math.floor(full.hs.length / 2)];
+      return { ...x, hs: full.hs, seen: x.hs, done, ic: icon(mark(h), h.night) };
+    });
+    const live = past ? legs : legs.filter(l => !l.done), top = live.reduce((a, l) => l.r > a.r ? l : a);
+    const off = offDay(ds, yasumi), ahead = Math.round((noon(ds) - noon(todayStr)) / 864e5);
+    return { ds, today, past, ahead, nowKey, legs, live, worst: top.r, next: ds === nextDs, off: off.length === 1 ? '休み' : off,
+      plan: (R || J).plan, short: R && !R.go ? `帰り：${RANK_S[R.back.r]}` : (R || J).short,
+      key: top.r ? `${top.nm}：${top.key}` : '雨・風・冷えの心配なし', rel: past ? '' : wk[ds]?.rel || '',
+      stage: past ? '直前の予報で見た結果' : today ? (hr <= 7 ? '当日朝の判断' : '今日の帰り') : ahead === 1 ? '前日の目安・朝にレーダーで見直す' : `${ahead}日先の目安${ahead >= 4 ? '・毎日見直す' : ''}` };
   }
 
-  function weekStrip(all, now, jma, nextDs) {
-    const wk = jmaWeek(jma), todayStr = ymd(now), w = now.getDay();
-    const mon = new Date(now); mon.setDate(now.getDate() + (w === 0 ? 1 : w === 6 ? 2 : 1 - w));
-    const nowKey = `${todayStr}T${pad(now.getHours())}:00`;
-    const cells = [];
-    for (let k = 0; k < 5; k++) {
-      const d = new Date(mon); d.setDate(mon.getDate() + k);
-      const ds = ymd(d), off = offDay(ds, yasumi);
-      const ahead = Math.round((new Date(ds + 'T12:00') - new Date(todayStr + 'T12:00')) / 864e5);
-      let body, cls = '';
-      if (ds < todayStr) { body = '<div class="bwx">済</div>'; cls = ' past'; }
-      else if (off) { body = `<div class="bwx">${off}</div>`; cls = ' off'; }
-      else {
-        const J = judgeDay(all, ds, ds === todayStr ? nowKey : null);
-        if (!J) { body = '<div class="bwx">済</div>'; cls = ' past'; }
-        else {
-          const lg = J.res.map(x => `<div class="bwl"><small>${x.nm}</small><span class="rk r${x.r}">${RANK[x.r]}</span></div>`).join('');
-          const top = J.res.map(x => x.why[0]).filter(Boolean)[0] || '';
-          body = `<div class="bwlegs">${lg}</div><div class="bwp">${J.short}</div>${top ? `<div class="bwy">${top}</div>` : ''}`
-            + (wk[ds]?.rel ? `<div class="lprel">信頼度${wk[ds].rel}</div>` : '')
-            + (ahead >= 4 ? '<div class="lprel">先なので毎日見直す</div>' : '');
-        }
+  function tidy(l) {
+    const kinds = [/時 雨/, /時 降水確率/, /時 \D*風\d/, /^体感/, /予報が割れている/], out = [];
+    const max = (a, k) => Math.max(...a.map(h => h[k] ?? 0));
+    kinds.forEach((re, n) => {
+      const w = l.why.filter(s => re.test(s));
+      if (!w.length || (n === 1 && out.length)) return;
+      const first = w.includes(l.key), hrs = w.map(s => parseInt(s, 10)), hs = l.seen.filter(h => hrs.includes(h.hour));
+      const a = hrs[0], z = hrs[hrs.length - 1], span = z - a === hrs.length - 1 ? `${a}〜${z}時` : hrs.join('・') + '時';
+      let t = w[0];
+      if (n === 3) { const c = Math.min(...l.seen.map(h => h.at ?? h.temp)); t = `体感${deg(c)}${c <= 0 ? '' : 'で冷える'}`; }
+      else if (w.length > 1) {
+        if (n === 0) { const mm = max(hs, 'mm'); t = `${span} 雨（${mm >= 0.1 ? `最大${mm.toFixed(1)}mm・` : ''}${max(hs, 'pop')}%）`; }
+        if (n === 1) t = `${span} 降水確率 最大${max(hs, 'pop')}%`;
+        if (n === 2) { const top = hs.reduce((x, h) => h.ws > x.ws ? h : x); t = `${span} ${w[hrs.indexOf(top.hour)].replace(/^\d+時 (\D+)/, '$1 最大')}`; }
+        if (n === 4) t = `${span} 予報が割れている`;
       }
-      cells.push(`<div class="bwd${cls}${ds === nextDs ? ' pick' : ''}"><div class="lpdate">${ds === todayStr ? '今日' : `${d.getDate()}日（${WD[d.getDay()]}）`}</div>${body}</div>`);
-    }
-    const title = (w === 0 || w === 6) ? '来週の見通し（月〜金）' : '今週の見通し（月〜金）';
-    return `<h3 class="bwh">${title}</h3><div class="hscroll"><div class="bwstrip">${cells.join('')}</div></div>`;
+      out.push([first, t]);
+    });
+    l.why.filter(s => !kinds.some(re => re.test(s))).forEach(s => out.push([s === l.key, s]));
+    return out.sort((x, y) => y[0] - x[0]).map(x => x[1]);
   }
 
-  function renderBike(res, when, stage, plan, week) {
-    const rows = res.map(x => {
-      const cells = x.hs.map(h => {
-        const [em] = icon(h.wc, h.night);
-        const hw = windRel(h, x.dir), wet = (h.mm ?? 0) >= 0.1;
-        return `<td><b>${h.hour}時</b></td><td>${em}</td><td class="${wet ? 'wet' : ''}">${wet ? h.mm.toFixed(1) + 'mm' : '–'}<br><small>${h.pop ?? '–'}%</small></td>`
+  function commute(all, now, jma) {
+    const todayStr = ymd(now), hr = now.getHours(), wk = jmaWeek(jma), work = ds => !offDay(ds, yasumi);
+    let nextDs = todayStr;
+    if (!(work(todayStr) && hr < 18)) { let n = 0; do { nextDs = addDays(nextDs, 1); } while (!work(nextDs) && ++n < 21); }
+    const mon = addDays(todayStr, -((now.getDay() + 6) % 7)), sun = addDays(mon, 6);
+    const dates = Array.from({ length: nextDs > sun ? 12 : 7 }, (_, k) => addDays(mon, k));
+    bikeDays = dates.map(ds => bikeDay(all, ds, now, wk, nextDs)).filter(Boolean);
+    $('bike').hidden = !bikeDays.length;
+    if (!bikeDays.length) { $('bike').innerHTML = ''; return null; }
+    const N = bikeDays.find(x => x.next);
+    renderBike(N, nextDs, sun);
+    const legs = x => x.live.map(l => `<span>${l.nm}${rk(l.r)}</span>`).join('');
+    const say = (x, t) => x.live.length === 1 ? RANK_TXT[x.live[0].r] : t;
+    const also = bikeDays.filter(x => x.off && !x.past && ((x.today && hr < 16) || x.ahead === 1))
+      .map(x => `<span class="legs">${x.today ? '今日' : `明日${dd(x.ds)}`}<span class="st off">${x.off}</span>${legs(x)}<span>${say(x, x.short)}</span></span>`).join('');
+    if (!N) return ['', '自転車', `次の出勤は${md(nextDs)}。見とおしは1週間前から出ます`, '', also];
+    const hs = N.live.flatMap(l => l.hs.filter(h => !N.today || h.t >= N.nowKey));
+    const cold = Math.min(...hs.map(h => h.at ?? h.temp));
+    const bring = [hs.some(h => (h.pop ?? 0) >= 30 || isRain(h)) ? '雨具' : '', cold <= 5 ? '手袋・耳あて' : ''].filter(Boolean);
+    const reasons = N.live.flatMap(x => tidy(x).slice(0, 2).map(w => `${x.nm}：${w}`)).concat(N.live.map(x => x.after).filter(Boolean)).slice(0, 4);
+    return [RANK_CLS[N.worst], '自転車', `${N.today ? '<b>今日</b>' : `次の出勤 <b>${md(nextDs)}</b>`}<span class="legs">${legs(N)}<b>${say(N, N.plan)}</b></span>`,
+      [reasons.join('／'), cold <= 5 && !reasons.some(s => s.includes('体感')) ? `体感${deg(cold)}` : '', bring.length ? '持ち物：' + bring.join('・') : ''].filter(Boolean).join('　'), also];
+  }
+
+  const bikeTags = x => [x.today ? '<span class="st today">今日</span>' : '', x.past ? '<span class="st done">✓ 済</span>' : '', x.off ? `<span class="st off">${x.off}</span>` : '', x.next && !x.today ? '<span class="st next">次の出勤</span>' : ''].join('');
+  function bikeRow(x, sel) {
+    const cls = ['bwr', x.past ? 'past' : '', x.off ? 'off' : '', x.today ? 'today' : '', x === sel ? 'sel' : ''].filter(Boolean).join(' ');
+    const read = [dd(x.ds), x.today ? '今日' : '', x.past ? '済' : '', x.off, x.legs.map(l => l.nm + RANK[l.r]).join('、'), x.short].filter(Boolean).join('、');
+    return `<li><button type="button" class="${cls}" data-ds="${x.ds}" aria-pressed="${x === sel}" aria-label="${read}">`
+      + `<span class="bd"><b>${dd(x.ds)}</b><span class="bst">${bikeTags(x)}</span></span>`
+      + x.legs.map(l => `<span class="bl"><i title="${l.ic[1]}">${l.ic[0]}</i>${rk(l.r, l.done)}</span>`).join('')
+      + `<span class="bt"><b>${x.short}</b><small>${x.key}${x.rel ? `　<span class="nb">信頼度${x.rel}</span>` : ''}</small></span></button></li>`;
+  }
+  function renderBike(N, nextDs, sun) {
+    const box = $('bike'), howOpen = !!box.querySelector('details[open]');
+    const sel = bikeDays.find(x => x.ds === bikeSel) || N || bikeDays.find(x => !x.past) || bikeDays[bikeDays.length - 1];
+    const wk1 = bikeDays.filter(x => x.ds <= sun), wk2 = bikeDays.filter(x => x.ds > sun);
+    const list = (t, a) => a.length ? `<div class="bwh"><h3>${t}</h3><span>行き</span><span>帰り</span><span>見とおし</span></div><ul class="bw">${a.map(x => bikeRow(x, sel)).join('')}</ul>` : '';
+    box.innerHTML = `${h2('bike', '自転車通勤', '行き6〜7時・帰り16〜20時')}
+      <p class="bplan">${N ? `${N.today ? NOWTAG('今日') : `次の出勤 ${md(nextDs)}`}　${N.plan}` : `次の出勤は${md(nextDs)}。見とおしは1週間前から出ます`}</p>
+      <div class="bikegrid"><div>
+        ${list('今週', wk1)}${list('来週', wk2)}
+        <p class="bleg">${RANK_S.map((t, r) => `<span>${rk(r)}${t}</span>`).join('')}</p>
+        <p class="small">日を押すと、その日の1時間ごとが出る。枠だけのランクは済んだ分</p>
+      </div><div class="bday" id="bday"></div></div>
+      <p class="small bcare"><b>体調がつらい日、しばらく乗っていない日は、Aの日でも強風の長距離は避ける。</b></p>
+      <details class="how"${howOpen ? ' open' : ''}><summary>見方・決め方</summary><ul>
+        <li><b>A</b>＝完全自転車（片道約70分）／<b>B△</b>＝条件付き（風・体調しだい、迷ったらB）／<b>B</b>＝尾張一宮駅まで自転車＋電車／<b>C</b>＝自転車は避ける</li>
+        <li>行きと帰りは別々に決めてよいが、完全自転車は往復走れる日だけ（片道だけ自転車にしない）</li>
+        <li>前日に目安、当日朝6時前に雨雲とこの一覧で見直す。4日以上先は変わりやすいので毎日見直す</li>
+        <li><b>済</b>の日は、直前の予報で見た結果（実際の天気ではない）。実際と比べた記録は<a href="https://pixidixi0608.github.io/wx/kiroku.html" target="_blank" rel="noopener">予報の当たり具合</a>で見られる</li>
+        <li><b>休み</b>の日（土日・年休など）も、通勤と同じ時間で見ている</li>
+        <li><b>信頼度</b>：気象庁の週間予報（A＝当たりやすい〜C＝変わりやすい）</li>
+      </ul></details>`;
+    box.querySelectorAll('.bwr').forEach(b => b.addEventListener('click', () => pickBikeDay(b.dataset.ds)));
+    renderBikeDay(sel);
+  }
+  function pickBikeDay(ds) {
+    bikeSel = ds;
+    $('bike').querySelectorAll('.bwr').forEach(b => { const on = b.dataset.ds === ds; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+    renderBikeDay(bikeDays.find(x => x.ds === ds));
+    const top = $('bday').getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight * 0.6) $('bday').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function renderBikeDay(x) {
+    const rows = x.legs.map(l => {
+      const cells = l.hs.map(h => {
+        const [em, nm] = icon(mark(h), h.night), cur = x.today && h.t === x.nowKey, gone = x.today && h.t < x.nowKey;
+        const hw = windRel(h, l.dir), some = (h.mm ?? 0) >= 0.1, wet = isRain(h) || (some && (h.pop ?? 0) >= 30);
+        return `<tr${cur ? ' class="cur"' : gone ? ' class="gone"' : ''}><td><b>${h.hour}時</b>${cur ? NOWTAG('いま') : ''}</td><td class="wi" title="${nm}">${em}</td><td class="${wet ? 'wet' : ''}">${some ? h.mm.toFixed(1) + 'mm' : '–'}<br><small>${h.pop ?? '–'}%</small></td>`
           + `<td class="${hw === '向かい' && h.ws >= 3 ? 'strong' : ''}"><span class="arw" style="transform:rotate(${h.wd + 180}deg)">↑</span> ${h.ws.toFixed(0)}<small>${h.gust ? '（' + h.gust.toFixed(0) + '）' : ''}</small><br><small>${hw}</small></td>`
-          + `<td>${Math.round(h.at ?? h.temp)}°</td>`;
-      });
-      return `<tr class="leg"><th colspan="5"><span class="rk r${x.r}">${RANK[x.r]}</span> ${x.nm}（${x.nm === '行き' ? '南東へ' : '北西へ'}）　${RANK_TXT[x.r]}${x.why.length ? `<small>　${x.why.join('・')}</small>` : ''}${x.after ? `<small>　${x.after}</small>` : ''}</th></tr>`
-        + cells.map(c => `<tr>${c}</tr>`).join('');
+          + `<td>${deg(h.at ?? h.temp)}</td></tr>`;
+      }).join('');
+      return `<tr class="leg"><th colspan="5">${rk(l.r, l.done)} ${l.nm}（${l.nm === '行き' ? '南東へ' : '北西へ'}）　${RANK_TXT[l.r]}${l.done && x.today ? '<small>（済）</small>' : ''}${l.why.length || l.after ? `<small class="lw">${[...tidy(l), l.after].filter(Boolean).join('／')}</small>` : ''}</th></tr>${cells}`;
     }).join('');
-    $('bike').innerHTML = `<h2>自転車通勤 ${when}　<span class="stage">${stage}</span></h2>
-      <p class="bplan">${plan}</p>
-      ${week || ''}
-      <h3 class="bwh">${when}の1時間ごと</h3>
-      <table class="bk"><thead><tr><th>時刻</th><th>天気</th><th>雨</th><th>風 m/s（突風）</th><th>体感</th></tr></thead><tbody>${rows}</tbody></table>
-      <p class="small">A＝完全自転車（片道約70分）／B△＝条件付き／B＝尾張一宮駅まで自転車＋電車／C＝自転車は避ける。行きと帰りは別々に決めてよいが、完全自転車は往復走れる日だけ（片道だけ自転車にしない）。<b>体調がつらい日、しばらく乗っていない日は、Aの日でも強風の長距離は避ける。</b>前日に目安、当日朝6時前に雨雲とこの表で見直す。1週間の見通しは、平日の休み（年休を含む）を飛ばし、4日以上先は気象庁の週間予報の信頼度も見て毎日見直す。予報がどれだけ当たったかは<a href="https://pixidixi0608.github.io/wx/kiroku.html" target="_blank" rel="noopener">予報の当たり具合</a>で見られる。</p>`;
+    $('bday').innerHTML = `<h3>${md(x.ds)}の1時間ごと${bikeTags(x)}</h3><p class="bstage"><span class="stage">${x.stage}</span><a class="up" href="#bike">一覧へ ↑</a></p><p class="bplan">${x.plan}</p>
+      <table class="bk"><thead><tr><th>時刻</th><th>天気</th><th>雨</th><th>風 m/s（突風）</th><th>体感</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
-
-  function label(h) { const n = new Date(); return h.date.slice(8, 10) == pad(n.getDate()) ? `${h.hour}時` : `明日${h.hour}時`; }
 
   let map, layer, frames = [], idx = 0, playT = null, mode = 'jma';
   const toJst = s => { const d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12))); return d; };
   const tileUrl = f => `https://www.jma.go.jp/bosai/jmatile/data/nowc/${f.base}/none/${f.valid}/surf/hrpns/{z}/{x}/{y}.png`;
+  const nowFrame = () => { const i = frames.findIndex(x => x.fc); return i < 0 ? frames.length - 1 : i - 1; };
   function initMap() {
     map = L.map('map', { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([LAT, LON], 9);
     L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 13, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>' }).addTo(map);
@@ -670,20 +884,19 @@ const WXC = (() => {
     const [n1, n2] = await Promise.all([j('https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N1.json'), j('https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N2.json')]);
     const past = n1.map(x => ({ base: x.basetime, valid: x.validtime, fc: false })).sort((a, b) => a.valid.localeCompare(b.valid)).slice(-13);
     const fut = n2.map(x => ({ base: x.basetime, valid: x.validtime, fc: true })).sort((a, b) => a.valid.localeCompare(b.valid));
-    const keep = frames[idx] && frames[idx].valid;
     frames = past.concat(fut);
     $('rng').max = frames.length - 1;
-    idx = past.length - 1;
-    show(idx);
+    const p = nowFrame() / (frames.length - 1 || 1);
+    $('rnow').style.left = `calc(8px + (100% - 16px) * ${p.toFixed(4)})`;
+    show(nowFrame());
   }
   function show(i) {
     idx = i; $('rng').value = i;
     const f = frames[i]; if (!f) return;
     layer.setUrl(tileUrl(f));
-    const d = toJst(f.valid), nowF = frames.findIndex(x => x.fc) - 1;
-    const diff = Math.round((d - toJst(frames[nowF].valid)) / 60000);
-    const o = $('rtime'); o.className = f.fc ? 'fc' : '';
-    o.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}　${diff === 0 ? 'いま（実況）' : diff > 0 ? `${diff}分後（予測）` : `${-diff}分前`}`;
+    const d = toJst(f.valid), diff = Math.round((d - toJst(frames[nowFrame()].valid)) / 60000);
+    const o = $('rtime'); o.className = diff === 0 ? 'now' : f.fc ? 'fc' : '';
+    o.innerHTML = `<b>${d.getHours()}:${pad(d.getMinutes())}</b><small>${diff === 0 ? 'いま（実況）' : diff > 0 ? `${diff}分後（予測）` : `${-diff}分前（実況）`}</small>`;
   }
   function play() {
     if (playT) { clearInterval(playT); playT = null; $('play').textContent = '▶'; return; }
@@ -694,7 +907,7 @@ const WXC = (() => {
     mode = m;
     $('segJma').classList.toggle('on', m === 'jma'); $('segWindy').classList.toggle('on', m === 'windy');
     $('rctl').style.display = $('rleg').style.display = m === 'jma' ? '' : 'none';
-    $('rnote').textContent = m === 'jma' ? '5分ごとの実況（1時間前から）と、1時間先までの予測。● が一宮駅のあたり。' : 'Windy：下の時間の帯で先の予報（数日先まで）を動かせます。';
+    $('rnote').textContent = m === 'jma' ? '5分ごとの実況（1時間前から）と、1時間先までの予測。○ が一宮駅のあたり。' : 'Windy：下の時間の帯で先の予報（数日先まで）を動かせます。';
     const el = $('map');
     if (m === 'windy') {
       if (playT) play();
@@ -707,6 +920,7 @@ const WXC = (() => {
   $('segJma').addEventListener('click', () => mode !== 'jma' && setMode('jma'));
   $('segWindy').addEventListener('click', () => mode !== 'windy' && setMode('windy'));
   $('rng').addEventListener('input', e => { if (playT) play(); show(Number(e.target.value)); });
+  $('rnow').addEventListener('click', () => { if (playT) play(); show(nowFrame()); });
   $('play').addEventListener('click', play);
   const CAM = 'https://livecam.icc-media.co.jp/hls/2/master.m3u8';
   let hls = null;
@@ -722,9 +936,11 @@ const WXC = (() => {
   $('camBtn').addEventListener('click', camStart);
   document.addEventListener('visibilitychange', () => { if (document.hidden) camStop(); });
 
-  initMap();
+  const tick = () => { const d = nowAt(); $('ckD').textContent = `${d.getMonth() + 1}月${d.getDate()}日（${WD[d.getDay()]}）`; $('ckT').textContent = `${d.getHours()}:${pad(d.getMinutes())}`; };
+  initMap(); tick(); setInterval(tick, 5000);
   const run = () => {
-    loadWx().catch(e => { $('wxStat').className = 'pill bad'; $('wxStat').textContent = '天気を読めません'; $('wxHero').textContent = '天気予報を読めませんでした。少し待って開き直してください。'; });
+    tick();
+    loadWx().catch(() => { $('wxStat').className = 'pill bad'; $('wxStat').textContent = '天気を読めません'; $('wxHero').textContent = '天気予報を読めませんでした。少し待って開き直してください。'; });
     if (mode === 'jma' && map) loadFrames().catch(() => { $('rtime').textContent = '読めませんでした'; });
   };
   run();
