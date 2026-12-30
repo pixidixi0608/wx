@@ -391,14 +391,16 @@ const WXC = (() => {
     } catch {}
     return m;
   }
-  function dayRating(all, ds, wk) {
+  const FAR = 3, POP_FAR = 30;
+  function dayRating(all, ds, wk, ahead) {
     const hs = all.filter(h => h.date === ds && h.hour >= 9 && h.hour <= 15);
     if (hs.length < 5) return null;
     const xs = hs.filter(h => h.lau === 'x'), ss = hs.filter(h => h.lau === 's');
     let r = xs.length >= 3 ? 'x' : xs.length || ss.length ? 's' : 'o';
     const pop = Math.max(...hs.map(h => h.pop ?? 0)), wsMax = Math.max(...hs.map(h => h.ws));
-    const why = [];
-    if (r === 'x') why.push('雨');
+    const why = [], far = ahead >= FAR;
+    if (far && r === 'x' && pop < POP_FAR) { r = 's'; why.push('小雨かも'); }
+    else if (r === 'x') why.push('雨');
     else if (xs.length) why.push(xs[0] === hs[0] ? `${xs[xs.length - 1].hour + 1}時ごろまで雨` : `${xs[0].hour}時ごろから雨`);
     else {
       if (pop >= 30) why.push(`降水${pop}%`);
@@ -419,7 +421,7 @@ const WXC = (() => {
     const tps = all.filter(h => h.date === ds).map(h => h.temp).filter(v => v != null);
     const tmax = tps.length ? Math.round(Math.max(...tps)) : null, tmin = tps.length ? Math.round(Math.min(...tps)) : null;
     const wet = r === 'x' ? xs.reduce((a, h) => ((h.mm ?? 0) > (a.mm ?? 0) ? h : a)) : null;
-    return { ds, tmax, tmin, r, why, split, pop, jpop: w.pop ?? null, rel: w.rel || '', dry, rh: rh == null ? null : Math.round(rh), wc: wet && wet.wc >= 51 ? wet.wc : mark(mid), futon };
+    return { ds, tmax, tmin, r, why, split, unsure: far && r === 's', pop, jpop: w.pop ?? null, rel: w.rel || '', dry, rh: rh == null ? null : Math.round(rh), wc: wet && wet.wc >= 51 ? wet.wc : mark(mid), futon };
   }
 
   const HEAD = { go: 145, back: 325 };
@@ -671,7 +673,7 @@ const WXC = (() => {
   function laundryPlan(all, jma, now) {
     const wk = jmaWeek(jma), todayStr = ymd(now);
     const dates = [...new Set(all.map(h => h.date))].filter(d => d > todayStr || (d === todayStr && now.getHours() < 12)).slice(0, 7);
-    const days = dates.map(d => dayRating(all, d, wk)).filter(Boolean);
+    const days = dates.map(d => dayRating(all, d, wk, Math.round((new Date(d + 'T12:00') - new Date(todayStr + 'T12:00')) / 864e5))).filter(Boolean);
     $('lplan').hidden = days.length < 3;
     if (days.length < 3) { $('lplan').innerHTML = ''; return null; }
     const nm = (d, long) => dayName(d.ds, todayStr, long);
@@ -718,7 +720,7 @@ const WXC = (() => {
       const [em, wn] = icon(d.wc, false), today = d.ds === todayStr;
       return `<div class="lpd${run.has(d.ds) ? ' run' : ''}${today ? ' today' : ''}${d === pick ? ' pick' : ''}">`
         + `<div class="lpdate">${today ? NOWTAG('今日') : nm(d)}</div><div class="lpic" title="${wn}">${em}</div>${d.tmax != null ? `<div class="lptemp" aria-label="最高${d.tmax}度、最低${d.tmin}度"><b>${deg(d.tmax)}</b><i>/</i><span>${deg(d.tmin)}</span></div>` : ''}<div class="lpr">${LAU[d.r]}</div>`
-        + `<div class="lpwhy">${d.why.join('・') || (d.split ? '' : '&nbsp;')}${d.split ? `${d.why.length ? '<br>' : ''}<b class="lpsplit">予報が割れる</b>` : ''}</div>`
+        + `<div class="lpwhy">${d.why.join('・') || (d.split || d.unsure ? '' : '&nbsp;')}${d.split || d.unsure ? `${d.why.length ? '<br>' : ''}<b class="lpsplit">${d.unsure ? 'まだ変わりそう' : '予報が割れる'}</b>` : ''}</div>`
         + `<div class="lppop">降水${d.pop}%${d.jpop != null ? `<br><small>気象庁${d.jpop}%</small>` : ''}</div>`
         + `<div class="lpdry ${DRYC[d.dry]}">${d.dry || '—'}${d.dry ? `<br><small>湿度${d.rh}%</small>` : ''}</div>`
         + (d.futon ? '<div class="lpfuton">布団も◎</div>' : '')
@@ -733,6 +735,7 @@ const WXC = (() => {
       <details class="how"${howOpen ? ' open' : ''}><summary>見方</summary><ul>
         <li><b>気温</b>：1日の最高（赤）／最低（青）</li>
         <li><b>○△×</b>（日中9〜15時）：×＝雨が3時間以上、△＝雨が少し・降水確率30%以上・風7m/s以上・気象庁の週間予報で50%以上、○＝それ以外</li>
+        <li><b>まだ変わりそう</b>：3日以上先の△。前の日までに○か×へ変わることがほとんどなので、前の日に見直す。3日以上先は小雨の予報が多めに出るので、降水確率30%未満なら×にせず△にしています</li>
         <li><b>予報が割れる</b>：見ている予報どうしで、雨が降る・降らないが食い違う日。変わりやすいので直前に見直す</li>
         <li><b>多めに</b>：×か△が2日以上続く時（青い地）、その前の○の日</li>
         <li><b>乾きやすさ</b>：湿度と日差しの目安で、○△×には使っていません</li>

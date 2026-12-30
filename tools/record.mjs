@@ -1,19 +1,26 @@
-// 一宮の天気の予報と観測を記録する（GitHub Actions で1日3回：朝5時台・昼11時台・夕17時台）
+// 一宮の天気の予報と観測を記録する（GitHub Actions で1日4回）
+// GitHub の定時は何時間も遅れる（2026年12月の実績で3〜13時間）。だから「前日夕の予報」「当日朝の予報」は、動いた時刻の予報ではなく、
+// 気象庁のモデルの計算の時刻でそろえて後から取り直す（runs/。2026-12-30〜）。遅れても抜けても、次に動いた時に同じ物が取れる
 // 出す物（data/ の下、GitHub Pages からそのまま読める）
-//   fc/YYYY-MM-DD_HH.json  その時刻の予報（Open-Meteo の気象庁モデル＋別モデルの降水確率・突風、気象庁の予報・週間予報）
+//   fc/YYYY-MM-DD_HH.json  動いた時刻の予報（Open-Meteo の気象庁モデル＋別モデルの降水確率・突風、気象庁の予報・週間予報）。後から取り直せない物はここだけ
+//   runs/YYYY-MM-DD.json   その日に向けた「前日夕」と「当日朝」の計算（Open-Meteo の single-runs、気象庁MSM。一宮と愛西の2地点）
 //   obs/YYYY-MM-DD.json    実際の天気（気象庁アメダス：雨＝一宮、気温・風・湿度＝愛西）を1時間ごとに
 //   prev/YYYY-MM-DD.json   その日に向けた1〜7日前の予報（Open-Meteo の過去の予報、気象庁モデル）
 //   yasumi.json            平日の休み（YASUMI_ICS があればそこから。無ければ手で置いた物をそのまま使う）
+//   daily.json             日ごとの答え合わせ（kiroku-core.js で毎回ぜんぶ数え直す）。ページと週1の見直しはこれを読む
 //   index.json             上の一覧
 // 元の部品は手元の weather-src/record.mjs。ここ（tools/record.mjs）は build-public.mjs が写した物
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
-import path from 'node:path';
+import path from 'node:path'; import { fileURLToPath } from 'node:url';
 
 const LAT = 35.303, LON = 136.799;
+const LAT_A = 35.217, LON_A = 136.698; // 愛西の観測所。風は、比べる観測所と同じ場所の予報も取る（一宮駅の地点は風が弱く出るので、そのまま比べると外れに見えてしまう）
+const SINCE = '2026-12-13'; // 答え合わせを始める日（この前の日の夕方から記録がある）
+const LOOK = 40; // runs が抜けていたら、この日数までさかのぼって埋める
 const DATA = 'data';
 const ST_RAIN = '51011', ST_OTHER = '51031'; // アメダス：一宮（雨だけ）・愛西（気温・風・湿度・雨）
 const OBS_DAYS = 9; // アメダスの10分値は10日ほどで消えるので、毎回さかのぼって埋める
-for (const d of ['fc', 'obs', 'prev']) mkdirSync(path.join(DATA, d), { recursive: true });
+for (const d of ['fc', 'obs', 'prev', 'runs']) mkdirSync(path.join(DATA, d), { recursive: true });
 
 const pad = n => String(n).padStart(2, '0');
 const jstNow = new Date(Date.now() + 9 * 3600e3); // getUTC* で日本時間として読む
@@ -23,6 +30,7 @@ const today = ymdU(jstNow), hourNow = jstNow.getUTCHours();
 const r1 = v => (v == null || Number.isNaN(v) ? null : Math.round(v * 10) / 10);
 const write = (f, o) => writeFileSync(path.join(DATA, f), JSON.stringify(o));
 const log = (...a) => console.log(...a);
+const load = f => { try { return JSON.parse(readFileSync(path.join(DATA, f), 'utf8')); } catch { return null; } };
 
 async function get(u, { json = true, tries = 3 } = {}) {
   let last;
@@ -139,7 +147,47 @@ async function observations() {
   }
 }
 
-// ── 3) 1〜7日前の予報（Open-Meteo の過去の予報）
+// ── 3) 前日夕・当日朝の予報を、計算の時刻でそろえて取り直す（一宮と愛西）
+//   e＝前日の夕方に見られる計算：前日12時の計算（15時半ごろ公開）。無い日は 前日9時 → 前日15時
+//   m＝当日の朝に見られる計算　：当日0時の計算（3時半ごろ公開）。無い日は 前日21時 → 当日3時
+async function runs() {
+  const V = ['temperature_2m', 'relative_humidity_2m', 'precipitation', 'weather_code', 'wind_speed_10m', 'wind_direction_10m', 'shortwave_radiation', 'apparent_temperature', 'pressure_msl'];
+  const WANT = { e: ['03', '00', '06'], m: ['15', '12', '18'] }; // 前の日の協定世界時（日本時間−9時間）
+  const whole = ['relative_humidity_2m', 'weather_code', 'wind_direction_10m', 'shortwave_radiation'];
+  // その回の計算が無い時は 400 が返る＝待たずに次へ。ほかの失敗は少し待って2回まで
+  const one = async run => {
+    const u = `https://single-runs-api.open-meteo.com/v1/forecast?latitude=${LAT},${LAT_A}&longitude=${LON},${LON_A}&timezone=Asia%2FTokyo&wind_speed_unit=ms&forecast_days=3&models=jma_msm&run=${run}&hourly=${V.join(',')}`;
+    for (let i = 0; i < 3; i++) {
+      try { const r = await fetch(u, { headers: { 'user-agent': 'wx-record (github actions)' } }); if (r.status === 400) return null; if (r.ok) return await r.json(); } catch {}
+      await new Promise(ok => setTimeout(ok, 2000 * (i + 1)));
+    }
+    throw new Error('single-runs ' + run);
+  };
+  for (let i = LOOK; i >= 0; i--) {
+    const ds = addDays(today, -i), p = addDays(ds, -1);
+    if (ds < SINCE) continue;
+    const o = load('runs/' + ds + '.json') || { date: ds };
+    const late = i > 0 || hourNow >= 12; // ねらいの計算が無い日は、当日の昼を過ぎたら前後の計算で代える
+    let n = 0;
+    for (const k of ['e', 'm']) {
+      if (o[k] !== undefined) continue;
+      for (const z of late ? WANT[k] : WANT[k].slice(0, 1)) {
+        const j = await one(`${p}T${z}:00`);
+        if (!j) continue;
+        const idx = j[0].hourly.time.map((t, x) => x).filter(x => j[0].hourly.time[x] >= p + 'T18:00' && j[0].hourly.time[x] <= addDays(ds, 1) + 'T02:00');
+        const pick = L => { const H = { time: idx.map(x => L.hourly.time[x]) }; for (const v of V) H[v] = idx.map(x => (whole.includes(v) ? (L.hourly[v][x] == null ? null : Math.round(L.hourly[v][x])) : r1(L.hourly[v][x]))); return H; };
+        const jst = new Date(Date.parse(`${p}T${z}:00:00Z`) + 9 * 3600e3);
+        o[k] = { run: `${ymdU(jst)}T${pad(jst.getUTCHours())}:00`, i: pick(j[0]), a: pick(j[1]) };
+        n++;
+        break;
+      }
+      if (o[k] === undefined && i > 3) { o[k] = null; n++; } // 3日たっても無ければ、もう探さない
+    }
+    if (n) { write('runs/' + ds + '.json', o); log('runs', ds, 'e=' + (o.e ? o.e.run : '-'), 'm=' + (o.m ? o.m.run : '-')); }
+  }
+}
+
+// ── 4) 1〜7日前の予報（Open-Meteo の過去の予報）
 async function previousRuns() {
   const need = [];
   for (let i = OBS_DAYS; i >= 1; i--) { const ds = addDays(today, -i); if (!existsSync(path.join(DATA, 'prev', ds + '.json'))) need.push(ds); }
@@ -158,7 +206,7 @@ async function previousRuns() {
   }
 }
 
-// ── 4) 平日の休み（カレンダーの非公開アドレスを YASUMI_ICS に入れた時だけ。日付と「休み」だけを出す）
+// ── 5) 平日の休み（カレンダーの非公開アドレスを YASUMI_ICS に入れた時だけ。日付と「休み」だけを出す）
 async function yasumi() {
   const url = process.env.YASUMI_ICS;
   if (!url) { log('yasumi: no YASUMI_ICS, keep file'); return; }
@@ -195,13 +243,28 @@ async function yasumi() {
   log('yasumi', Object.keys(days).length);
 }
 
+const ls = d => readdirSync(path.join(DATA, d)).filter(f => f.endsWith('.json')).sort();
+const stamp = `${today}T${pad(hourNow)}:${pad(jstNow.getUTCMinutes())}`;
 function index() {
-  const ls = d => readdirSync(path.join(DATA, d)).filter(f => f.endsWith('.json')).sort();
-  write('index.json', { updated: `${today}T${pad(hourNow)}:${pad(jstNow.getUTCMinutes())}`, fc: ls('fc'), obs: ls('obs').map(f => f.slice(0, 10)), prev: ls('prev').map(f => f.slice(0, 10)) });
+  const day = d => ls(d).map(f => f.slice(0, 10));
+  write('index.json', { updated: stamp, fc: ls('fc'), obs: day('obs'), prev: day('prev'), runs: day('runs') });
 }
 
-const steps = [['snapshot', snapshot], ['observations', observations], ['previousRuns', previousRuns], ['yasumi', yasumi]];
+// ── 6) 日ごとの答え合わせ。判定は画面と同じ部品（wx-core.js）で、毎回ぜんぶの日を数え直す＝境目を直すと過去の日にも効く
+function daily() {
+  const D = path.dirname(fileURLToPath(import.meta.url)), src = f => readFileSync(path.join(D, f), 'utf8');
+  const KRC = new Function(src('wx-core.js') + '\n' + src('kiroku-core.js') + '\n;return KRC;')();
+  const day = d => ls(d).map(f => f.slice(0, 10));
+  const o = KRC.build({ today, since: SINCE, fc: ls('fc'), obs: day('obs'), runs: day('runs'), prev: day('prev').filter(ds => ds >= SINCE), read: (d, f) => load(d + '/' + f), yasumi: load('yasumi.json') });
+  write('daily.json', { updated: stamp, records: ls('fc').length, ...o });
+  log('daily', o.days.length);
+}
+
+const steps = [['snapshot', snapshot], ['observations', observations], ['runs', runs], ['previousRuns', previousRuns], ['yasumi', yasumi], ['daily', async () => daily()]];
+// 手元で試す時：node record.mjs --only=runs,daily（書いた物だけ動かす）
+const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+const todo = steps.filter(([nm]) => !only.length || only.includes(nm));
 let failed = 0;
-for (const [nm, fn] of steps) { try { await fn(); } catch (e) { failed++; console.error(nm, 'failed:', e.message); } }
+for (const [nm, fn] of todo) { try { await fn(); } catch (e) { failed++; console.error(nm, 'failed:', e.message); } }
 index();
-if (failed === steps.length) process.exit(1);
+if (failed === todo.length) process.exit(1);
