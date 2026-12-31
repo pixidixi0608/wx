@@ -707,7 +707,8 @@ const WXC = (() => {
       else msg = days.some(d => d.r !== 'o') ? `外干しに向かない日が続くことはなさそう。外干しOKは<b>${os.map(d => nm(d)).join('・')}</b>` : 'この先1週間は外干しできる日が多い';
     }
     const key = [s >= 0 ? days[s] : null, pick].filter(Boolean);
-    const far = key.some(d => d.rel === 'C') ? '信頼度Cの日を含むので毎日見直す' : key.some(d => (new Date(d.ds + 'T12:00') - new Date(todayStr + 'T12:00')) / 864e5 >= 4) ? '4日以上先なので毎日見直す' : '';
+    const relC = key.filter(d => d.rel === 'C');
+    const far = relC.length ? (relC.every(d => d.unsure) ? '「まだ変わりそう」の日を含むので毎日見直す' : '信頼度Cの日を含むので毎日見直す') : key.some(d => (new Date(d.ds + 'T12:00') - new Date(todayStr + 'T12:00')) / 864e5 >= 4) ? '4日以上先なので毎日見直す' : '';
     const run = new Set(s >= 0 ? days.slice(s, e + 1).map(d => d.ds) : []);
     const fu = days.filter(d => d.futon);
     const futon = fu.length ? `布団を干すなら${fu.map(d => nm(d)).join('・')}` : '';
@@ -724,7 +725,7 @@ const WXC = (() => {
         + `<div class="lppop">降水${d.pop}%${d.jpop != null ? `<br><small>気象庁${d.jpop}%</small>` : ''}</div>`
         + `<div class="lpdry ${DRYC[d.dry]}">${d.dry || '—'}${d.dry ? `<br><small>湿度${d.rh}%</small>` : ''}</div>`
         + (d.futon ? '<div class="lpfuton">布団も◎</div>' : '')
-        + (d.rel ? `<div class="lprel">信頼度${d.rel}</div>` : '')
+        + (d.rel && !d.unsure ? `<div class="lprel">信頼度${d.rel}</div>` : '')
         + (d === pick ? '<div class="lpbadge">多めに</div>' : '')
         + '</div>';
     }).join('');
@@ -740,7 +741,7 @@ const WXC = (() => {
         <li><b>多めに</b>：×か△が2日以上続く時（青い地）、その前の○の日</li>
         <li><b>乾きやすさ</b>：湿度と日差しの目安で、○△×には使っていません</li>
         <li><b>布団も◎</b>：○でよく乾き、降水確率20%以下・風5m/s未満の日</li>
-        <li><b>信頼度</b>：気象庁の週間予報（A＝当たりやすい〜C＝変わりやすい）</li>
+        <li><b>信頼度</b>：気象庁の週間予報（A＝当たりやすい〜C＝変わりやすい）。「まだ変わりそう」の日には出しません</li>
       </ul></details>`;
   }
 
